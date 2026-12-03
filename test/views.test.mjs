@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { geoView, geoViews, openMapLibreView } from '../src/views.mjs'
-import { directoryStyle, applyDirectoryPalette } from '../src/directory-view.mjs'
-import { projectGeographicPoints, renderSvgView } from '../src/svg-view.mjs'
+import { geoView, geoViews, openMapLibreView, tryOpenOfflineDirectory } from '../src/views.mjs'
+import { directoryStyle, applyDirectoryPalette, directorySvgLayers } from '../src/directory-view.mjs'
+import { projectGeographicPoints, renderSvgView, svgGeometry } from '../src/svg-view.mjs'
 
 const palette = {water:'blue',land:'white',area:'gray','area-muted':'silver',boundary:'black',label:'navy',halo:'white'}
 function pack(lng, lat) {
@@ -41,6 +41,23 @@ test('region packs and theme changes use supplied geometry and labels', () => {
     assert.ok(calls.some(([id,key,color])=>id==='sea' && key==='background-color' && color==='blue'))
   }
 })
+test('offline directory falls back only for an unavailable GPU', () => {
+  let cleared=0
+  let released=0, supports=true
+  const container={replaceChildren(){cleared++},classList:{remove(){}},ownerDocument:{
+    createElement:()=>({getContext:()=>supports ? {getExtension:()=>({loseContext:()=>{released++}})} : null}),
+  }}
+  const style=directoryStyle(pack(103.8,1.3),palette)
+  const map={on(){},setProjection(){},getCanvas:()=>({getContext:()=>({})})}
+  assert.equal(tryOpenOfflineDirectory(()=>map,{container,style}),map)
+  assert.equal(tryOpenOfflineDirectory(()=>({...map,getCanvas:()=>({getContext:()=>null})}),{container,style}),null)
+  assert.equal(tryOpenOfflineDirectory(()=>{throw Error('WebGL unavailable')},{container,style}),null)
+  supports=false
+  assert.throws(()=>tryOpenOfflineDirectory(()=>map,{container,style:'remote'}),/bundled/)
+  assert.equal(tryOpenOfflineDirectory(()=>assert.fail('A GPU is unavailable'),{container,style}),null)
+  assert.equal(released,3)
+  assert.equal(cleared,2)
+})
 test('SVG view handles empty, co-located, dateline, keyboard and polygon holes', () => {
   assert.deepEqual(projectGeographicPoints([]),[])
   assert.deepEqual(projectGeographicPoints([[0,90],[2,90]]),[{x:50,y:50},{x:50,y:50}])
@@ -62,4 +79,30 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   assert.ok(!svg.children[3].children.some(child=>child.tag==='rect'))
   svg.children[2].events.keydown({key:'Enter',preventDefault(){}})
   assert.equal(picked,'a')
+  const layer = svgGeometry({type:'Polygon',coordinates:[[[103.80,1.2],[103.9,1.2],[103.9,1.4],[103.80,1.2]]]})
+  const local = renderSvgView(doc,{label:'Local directory', places:[{id:'a',label:'A',point:[103.85,1.29]}],
+    layers:[{...layer,fit:false,fill:'white'}],water:'blue'})
+  assert.equal(local.children[0].attrs.fill,'blue')
+  assert.equal(local.children[1].attrs.fill,'white')
+  assert.notEqual(local.children[1].attrs.d,'M320 180L320 180L320 180L320 180 Z')
+  assert.equal(local.children[2].attrs.transform,'translate(320 180)')
+  const scene = renderSvgView(doc,{label:'Local', selectedFill:'gold',
+    places:[{id:'a',label:'A',point:[103.85,1.29],selected:true}]})
+  assert.equal(scene.children[0].attrs['aria-pressed'],'true')
+  assert.equal(scene.children[0].children.at(-1).attrs.fill,'gold')
+})
+
+test('local directory renderers share the protected Singapore data and palette roles', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const data = async name => JSON.parse(await readFile(new URL(import.meta.resolve('agentic-geo/data/'+name))))
+  const areas = await data('sg/planning-areas.geojson')
+  const pack = {...await data('sg/land.json'), areas}
+  const style = directoryStyle(pack,palette)
+  const layers = directorySvgLayers(pack,palette)
+  assert.equal(style.sources.areas.data.features.length,55)
+  assert.equal(layers.length,56)
+  assert.ok(layers.every(layer=>layer.fit===false && layer.polygons.length))
+  assert.equal(layers[1].fill,palette[pack.groupFills[areas.features[0].properties.region] ?? 'area'])
+  const world = await data('world/land.json')
+  assert.ok(directorySvgLayers(world,palette).some(layer=>layer.polygons.length))
 })

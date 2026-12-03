@@ -19,3 +19,9 @@ export function isPointInMapViewport(map: {
 export const geoViews: readonly GeoView[]
 export function geoView(id: GeoViewId): GeoView
 export function openMapLibreView<T extends { on(event: 'style.load', fn: () => void): unknown; setProjection(value: {type:'globe'|'mercator'}): unknown }, O extends {container: unknown; style: unknown}>(id: Exclude<GeoViewId,'2d-svg'>, createMap: (options: O) => T, options: O, policy?: {allowProvider?:boolean}): T
+export function supportsMapWebGL(document: Document): boolean
+export function tryOpenOfflineDirectory<T extends {
+  on(event:'style.load', fn:()=>void):unknown
+  setProjection(value:{type:'globe'|'mercator'}):unknown
+  getCanvas(): HTMLCanvasElement
+}, O extends {container:HTMLElement; style:unknown}>(createMap:(options:O)=>T, options:O): T | null

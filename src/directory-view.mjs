@@ -1,3 +1,5 @@
+import { svgGeometry } from './svg-view.mjs'
+
 /** A local data pack supplies inline WGS84 land and region polygons, labels and optional region groups. */
 export function directoryStyle({ land, areas, route, labelProperty = 'name', groupProperty, groupFills = {} }, palette) {
   if (!land || !areas || typeof land !== 'object' || typeof areas !== 'object')
@@ -30,4 +32,20 @@ export function applyDirectoryPalette(map, pack, palette) {
   for (const layer of directoryStyle(pack, palette).layers) {
     for (const [key, value] of Object.entries(layer.paint)) map.setPaintProperty(layer.id, key, value)
   }
+}
+
+/** Prepare the same land and districts for the directory's non-WebGL renderer. */
+export function directorySvgLayers(pack, palette) {
+  const features = source => source.type === 'FeatureCollection' ? source.features : [source]
+  const layer = (feature, color) => ({
+    polygons: svgGeometry(feature.geometry ?? feature).polygons, fit: false,
+    fill: color, stroke: palette.boundary, strokeWidth: 0.8,
+  })
+  return [
+    ...features(pack.land).map(feature => layer(feature, palette.land)),
+    ...features(pack.areas).map(feature => {
+      const group = feature.properties?.[pack.groupProperty]
+      return layer(feature, palette[pack.groupFills?.[group] ?? 'area'])
+    }),
+  ]
 }
