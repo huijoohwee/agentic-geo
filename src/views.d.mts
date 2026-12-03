@@ -1,0 +1,15 @@
+export type GeoViewId = '2d-svg' | 'grabmaps' | '2d' | '2d-modern' | '3d' | '3d-modern' | 'offline-directory'
+export type GeoViewMode = Exclude<GeoViewId, 'grabmaps'>
+export interface GeoView {
+  readonly id: GeoViewId
+  readonly label: string
+  readonly kind: string
+  readonly mode: GeoViewMode
+  readonly projection: 'mercator' | 'globe' | null
+  readonly styleUrl: string | null
+  readonly accessibleLabel: string
+}
+export const grabMapsHost: 'maps.grab.com'
+export const geoViews: readonly GeoView[]
+export function geoView(id: GeoViewId): GeoView
+export function openMapLibreView<T extends { on(event: 'style.load', fn: () => void): unknown; setProjection(value: {type:'globe'|'mercator'}): unknown }, O extends {container: unknown; style: unknown}>(id: Exclude<GeoViewId,'2d-svg'>, createMap: (options: O) => T, options: O, policy?: {allowProvider?:boolean}): T

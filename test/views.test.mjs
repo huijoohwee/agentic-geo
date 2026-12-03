@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { geoView, geoViews, openMapLibreView } from '../src/views.mjs'
+import { directoryStyle, applyDirectoryPalette } from '../src/directory-view.mjs'
+import { projectGeographicPoints, renderSvgView } from '../src/svg-view.mjs'
+
+const palette = {water:'blue',land:'white',area:'gray','area-muted':'silver',boundary:'black',label:'navy',halo:'white'}
+function pack(lng, lat) {
+  const feature = {type:'Feature',properties:{name:'Synthetic area'},geometry:{type:'Polygon',coordinates:[
+    [[lng,lat],[lng+0.1,lat],[lng,lat+0.1],[lng,lat]],
+  ]}}
+  return {land:feature,areas:{type:'FeatureCollection',features:[feature]}}
+}
+test('seven stable views use the selected renderer, projection and permitted provider', () => {
+  assert.deepEqual(geoViews.map(v=>v.id),['2d-svg','grabmaps','2d','2d-modern','3d','3d-modern','offline-directory'])
+  assert.equal(geoView('grabmaps').mode,'2d-modern')
+  assert.throws(()=>geoView('unknown'),RangeError)
+  let projection, opened
+  const create = options => {
+    opened = options
+    return {on:(event,fn)=>{assert.equal(event,'style.load'); fn()},setProjection:function(value){ projection=value.type }}
+  }
+  for (const view of geoViews.filter(v=>v.projection)) {
+    const style = directoryStyle(pack(101.69,3.14),palette)
+    const options = {container:{},style}
+    openMapLibreView(view.id,create,options,{allowProvider:view.id==='grabmaps'})
+    assert.equal(opened,options); assert.equal(projection,view.projection)
+  }
+  assert.throws(()=>openMapLibreView('grabmaps',create,{container:{},style:'provider'}),/explicitly enabled/)
+  assert.throws(()=>openMapLibreView('offline-directory',create,{container:{},style:'remote'}),/bundled/)
+  assert.throws(()=>openMapLibreView('offline-directory',create,{container:{},style:{version:8,layers:[],sources:{land:{type:'geojson',data:'remote'}}}}),/inline/)
+})
+test('region packs and theme changes use supplied geometry and labels', () => {
+  for (const coord of [[103.8,1.3],[101.69,3.14],[121.47,31.23]]) {
+    const data = {...pack(...coord),labelProperty:'localName',groupProperty:'zone',groupFills:{west:'area-muted'}}
+    const style = directoryStyle(data,palette)
+    assert.equal(style.sources.areas.data,data.areas)
+    assert.deepEqual(style.layers.at(-1).layout['text-field'],['get','localName'])
+    const calls=[]
+    applyDirectoryPalette({setPaintProperty:(...args)=>calls.push(args)},data,palette)
+    assert.ok(calls.some(([id,key,color])=>id==='sea' && key==='background-color' && color==='blue'))
+  }
+})
+test('SVG view handles empty, co-located, dateline, keyboard and polygon holes', () => {
+  assert.deepEqual(projectGeographicPoints([]),[])
+  assert.deepEqual(projectGeographicPoints([[0,90],[2,90]]),[{x:50,y:50},{x:50,y:50}])
+  const [left,right]=projectGeographicPoints([[179,0],[-179,0]],3)
+  assert.ok(left.x < right.x)
+  const doc={createElementNS(ns,tag) { return {tag,children:[],attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},
+    append(...children){this.children.push(...children)},addEventListener(k,fn){this.events[k]=fn}} }}
+  let picked
+  const ring=[[179,0],[-179,0],[179,1],[179,0]]
+  const svg=renderSvgView(doc,{label:'Places', polygons:[[ring,ring]], lines:[ring],
+    places:[{label:'A',id:'a',point:[180,0]}],onSelect:id=>{picked=id}})
+  assert.equal(svg.children[0].attrs['fill-rule'],'evenodd')
+  assert.equal(svg.children[0].attrs.d.split(' Z').length,3)
+  assert.equal(svg.children[1].tag,'polyline')
+  svg.children[2].events.keydown({key:'Enter',preventDefault(){}})
+  assert.equal(picked,'a')
+})
