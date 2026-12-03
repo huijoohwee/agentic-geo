@@ -53,6 +53,20 @@ export function openMapLibreView(id, createMap, options, { allowProvider = false
   return map
 }
 
+/** An unavailable GPU selects the SVG renderer. Malformed styles and other failures stay visible. */
+export function tryOpenOfflineDirectory(createMap, options) {
+  try {
+    const map = openMapLibreView('offline-directory', createMap, options)
+    // MapLibre can return an instance even when its constructor did not get a painter.
+    if (map.getCanvas().getContext('webgl2')) return map
+  } catch (error) {
+    if (!/WebGL|graphics context/i.test(String(error))) throw error
+  }
+  options.container.replaceChildren()
+  options.container.classList.remove('maplibregl-map')
+  return null
+}
+
 function assertLocalStyle(style) {
   if (!style || typeof style !== 'object' || style.version !== 8 || !style.sources || !Array.isArray(style.layers)
       || style.glyphs || style.sprite || style.imports || style.terrain || style.models) throw new TypeError('Expected a bundled directory style')

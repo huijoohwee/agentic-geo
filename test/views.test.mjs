@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { geoView, geoViews, openMapLibreView } from '../src/views.mjs'
+import { geoView, geoViews, openMapLibreView, tryOpenOfflineDirectory } from '../src/views.mjs'
 import { directoryStyle, applyDirectoryPalette } from '../src/directory-view.mjs'
-import { projectGeographicPoints, renderSvgView } from '../src/svg-view.mjs'
+import { projectGeographicPoints, renderSvgView, svgGeometry } from '../src/svg-view.mjs'
 
 const palette = {water:'blue',land:'white',area:'gray','area-muted':'silver',boundary:'black',label:'navy',halo:'white'}
 function pack(lng, lat) {
@@ -41,6 +41,17 @@ test('region packs and theme changes use supplied geometry and labels', () => {
     assert.ok(calls.some(([id,key,color])=>id==='sea' && key==='background-color' && color==='blue'))
   }
 })
+test('offline directory falls back only for an unavailable GPU', () => {
+  let cleared=0
+  const container={replaceChildren(){cleared++},classList:{remove(){}}}
+  const style=directoryStyle(pack(103.8,1.3),palette)
+  const map={on(){},setProjection(){},getCanvas:()=>({getContext:()=>({})})}
+  assert.equal(tryOpenOfflineDirectory(()=>map,{container,style}),map)
+  assert.equal(tryOpenOfflineDirectory(()=>({...map,getCanvas:()=>({getContext:()=>null})}),{container,style}),null)
+  assert.equal(tryOpenOfflineDirectory(()=>{throw Error('WebGL unavailable')},{container,style}),null)
+  assert.throws(()=>tryOpenOfflineDirectory(()=>map,{container,style:'remote'}),/bundled/)
+  assert.equal(cleared,2)
+})
 test('SVG view handles empty, co-located, dateline, keyboard and polygon holes', () => {
   assert.deepEqual(projectGeographicPoints([]),[])
   assert.deepEqual(projectGeographicPoints([[0,90],[2,90]]),[{x:50,y:50},{x:50,y:50}])
@@ -62,4 +73,18 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   assert.ok(!svg.children[3].children.some(child=>child.tag==='rect'))
   svg.children[2].events.keydown({key:'Enter',preventDefault(){}})
   assert.equal(picked,'a')
+  const layer = svgGeometry({type:'Polygon',coordinates:[[[103.80,1.2],[103.9,1.2],[103.9,1.4],[103.80,1.2]]]})
+  const local = renderSvgView(doc,{label:'Local directory', places:[{id:'a',label:'A',point:[103.85,1.29]}],
+    layers:[{...layer,fit:false,fill:'white'}],water:'blue'})
+  assert.equal(local.children[0].attrs.fill,'blue')
+  assert.equal(local.children[1].attrs.fill,'white')
+  assert.notEqual(local.children[1].attrs.d,'M320 180L320 180L320 180L320 180 Z')
+  assert.equal(local.children[2].attrs.transform,'translate(320 180)')
+  const world = {cloneNode:()=>doc.createElementNS('', 'svg')}
+  const scene = renderSvgView(doc,{label:'World', world, selectedFill:'gold',
+    places:[{id:'a',label:'A',point:[103.85,1.29],selected:true}]})
+  assert.equal(scene.children[0].tag,'svg')
+  assert.ok(Number(scene.children[0].attrs.width)>0)
+  assert.equal(scene.children[1].attrs['aria-pressed'],'true')
+  assert.equal(scene.children[1].children.at(-1).attrs.fill,'gold')
 })
