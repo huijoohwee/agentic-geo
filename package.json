@@ -23,7 +23,7 @@
     "sync:canonical": "agentic-os canonical-sync"
   },
   "devDependencies": {
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/8cf8d9b8427ae722a8d5cdbc116166e40ca9aca7"
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/9e007502f2b1aef4d1ebe872a670d35ea355a26f"
   },
   "exports": {
     "./core": {
