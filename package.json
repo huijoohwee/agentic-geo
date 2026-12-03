@@ -26,6 +26,10 @@
     "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/9e007502f2b1aef4d1ebe872a670d35ea355a26f"
   },
   "exports": {
+    "./local-poi": {
+      "types": "./src/local-poi.d.mts",
+      "import": "./src/local-poi.mjs"
+    },
     "./core": {
       "types": "./src/core.d.mts",
       "import": "./src/core.mjs"
