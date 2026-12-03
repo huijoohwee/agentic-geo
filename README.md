@@ -3,6 +3,12 @@
 Portable longitude normalization, shortest wrapped spans and unwrapping. MIT.
 Zero production dependencies; no network, model, renderer or host globals.
 
+`sphericalDistanceMeters(from, to, radiusMeters)` in `agentic-geo/core` measures the shortest
+surface distance on a sphere. Both points are [longitude, latitude] in degrees within
+[-180, 180] and [-90, 90]. Supply a finite positive radius in metres. The result is unrounded.
+Callers own the sphere model, display precision and route evidence. Invalid points or radius,
+or a distance outside the finite numeric range, throw.
+
 ```js
 import { deriveRegionalPoiLongitudeSpan } from 'agentic-geo/core';
 deriveRegionalPoiLongitudeSpan([179, -179]);
