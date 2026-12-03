@@ -30,7 +30,19 @@
       "types": "./src/core.d.mts",
       "import": "./src/core.mjs"
     },
-    "./testing/longitude-cases": "./test/longitude-cases.mjs"
+    "./testing/longitude-cases": "./test/longitude-cases.mjs",
+    "./views": {
+      "types": "./src/views.d.mts",
+      "import": "./src/views.mjs"
+    },
+    "./directory-view": {
+      "types": "./src/directory-view.d.mts",
+      "import": "./src/directory-view.mjs"
+    },
+    "./svg-view": {
+      "types": "./src/svg-view.d.mts",
+      "import": "./src/svg-view.mjs"
+    }
   },
   "files": [
     "src",
