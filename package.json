@@ -50,14 +50,19 @@
     "./svg-view": {
       "types": "./src/svg-view.d.mts",
       "import": "./src/svg-view.mjs"
-    }
+    },
+    "./data/sg/land.json": "./data/land/singapore.json",
+    "./data/world/land.json": "./data/land/world.json",
+    "./data/sg/planning-areas.geojson": "./data/sg/planning-areas/planning-areas.geojson",
+    "./data/sg/manifest.json": "./data/sg/planning-areas/manifest.json"
   },
   "files": [
     "src",
     "test/longitude-cases.mjs",
     "LICENSE",
     "README.md",
-    "docs/source-contract.md"
+    "docs/source-contract.md",
+    "data"
   ],
   "sideEffects": false
 }

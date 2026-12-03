@@ -7,8 +7,8 @@ export function projectGeographicPoints(points, aspect = 1) {
   return points.map(point=>project(point))
 }
 
-function makeProjection(points, aspect, minimumSpan = 0) {
-  const [[west,south],[east,north]] = points.length ? geographicBounds(points) : [[-180,-90],[180,90]]
+function makeProjection(points, aspect, minimumSpan = 0, global = false) {
+  const [[west,south],[east,north]] = !global && points.length ? geographicBounds(points) : [[-180,-90],[180,90]]
   const middle = (north + south) / 2
   const center = (west + east) / 2
   const cosine = Math.abs(middle) === 90 ? 0 : Math.cos(middle * Math.PI / 180)
@@ -47,7 +47,7 @@ export function svgGeometry(input) {
 
 /** A standalone, network-free SVG. Features remain caller-owned; geometry is interpreted as WGS84. */
 export function renderSvgView(doc, {
-  label, places, lines = [], polygons = [], layers = [], world, water, pointFill, pointOutline, selectedFill,
+  label, places, lines = [], polygons = [], layers = [], water, pointFill, pointOutline, selectedFill,
   width = 640, height = 360, onSelect,
 }) {
   if (![width,height].every(value=>Number.isFinite(value) && value > 0)) throw new RangeError('Invalid viewport dimensions')
@@ -63,32 +63,19 @@ export function renderSvgView(doc, {
   const extent = [...fit.flatMap(layer=>[...(layer.polygons?.flat(2) ?? []), ...(layer.lines?.flat() ?? [])]),
     ...places.map(place=>place.point)]
   const context = extent.length ? extent : shapes.flatMap(layer=>layer.polygons?.flat(2) ?? [])
-  const distinct = context.some(([lon,lat])=>lat!==context[0][1] || normalizeRegionalPoiLongitude(lon-context[0][0])!==0)
-  const project = makeProjection(world && !distinct ? [] : context, width/height,
-    layers.some(layer=>layer.fit===false) ? 0.015 : 0)
+  const hasBackground = layers.some(layer => layer.fit === false)
+  const global = !extent.length && context.some(([x]) => x <= -179.99) && context.some(([x]) => x >= 179.99)
+  const project = makeProjection(context, width/height, hasBackground ? 0.015 : 0, global)
   const xy = (coord, continuous = false) => {
     const {x,y} = project(coord,continuous)
     return [x*width/100,y*height/100]
   }
   if (water) svg.append(node('rect',{width,height,fill:water,'aria-hidden':'true'}))
-  if (world) {
-    const [west] = context.length ? geographicBounds(context)[0] : [-180]
-    const origin = 360*Math.floor((west+180)/360)-180
-    for (const start of distinct ? [origin-360,origin,origin+360] : [-180]) {
-      const [left,top] = xy([start,90],true), [right,bottom] = xy([start+360,-90],true)
-      if (left>=width || right<=0 || right<=left || bottom<=top) continue
-      const backdrop=world.cloneNode(true)
-      for(const [key,value] of Object.entries({x:left,y:top,width:right-left,height:bottom-top})) {
-        backdrop.setAttribute(key,String(value))
-      }
-      svg.append(backdrop)
-    }
-  }
   for (const layer of [...layers.filter(layer=>layer.fit===false), shapes[0], ...layers.filter(layer=>layer.fit!==false)]) {
     const paint = {...(layer.fill ? {fill:layer.fill} : {}), ...(layer.stroke ? {stroke:layer.stroke} : {}),
       ...(layer.strokeWidth ? {'stroke-width':layer.strokeWidth} : {})}
     for (const polygon of layer.polygons ?? []) {
-      const d = polygon.map(ring=>ring.map((point,index)=>(index?'L':'M')+xy(point).join(' ')).join(' ')+' Z').join(' ')
+      const d = polygon.map(ring=>ring.map((point,index)=>(index?'L':'M')+xy(point, global).join(' ')).join(' ')+' Z').join(' ')
       svg.append(node('path',{d,'fill-rule':'evenodd',class:'agentic-geo-area',...paint}))
     }
     for (const line of layer.lines ?? []) svg.append(node('polyline',{

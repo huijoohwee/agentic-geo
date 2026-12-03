@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { geoView, geoViews, openMapLibreView, tryOpenOfflineDirectory } from '../src/views.mjs'
-import { directoryStyle, applyDirectoryPalette } from '../src/directory-view.mjs'
+import { directoryStyle, applyDirectoryPalette, directorySvgLayers } from '../src/directory-view.mjs'
 import { projectGeographicPoints, renderSvgView, svgGeometry } from '../src/svg-view.mjs'
 
 const palette = {water:'blue',land:'white',area:'gray','area-muted':'silver',boundary:'black',label:'navy',halo:'white'}
@@ -86,11 +86,23 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   assert.equal(local.children[1].attrs.fill,'white')
   assert.notEqual(local.children[1].attrs.d,'M320 180L320 180L320 180L320 180 Z')
   assert.equal(local.children[2].attrs.transform,'translate(320 180)')
-  const world = {cloneNode:()=>doc.createElementNS('', 'svg')}
-  const scene = renderSvgView(doc,{label:'World', world, selectedFill:'gold',
+  const scene = renderSvgView(doc,{label:'Local', selectedFill:'gold',
     places:[{id:'a',label:'A',point:[103.85,1.29],selected:true}]})
-  assert.equal(scene.children[0].tag,'svg')
-  assert.ok(Number(scene.children[0].attrs.width)>0)
-  assert.equal(scene.children[1].attrs['aria-pressed'],'true')
-  assert.equal(scene.children[1].children.at(-1).attrs.fill,'gold')
+  assert.equal(scene.children[0].attrs['aria-pressed'],'true')
+  assert.equal(scene.children[0].children.at(-1).attrs.fill,'gold')
+})
+
+test('local directory renderers share the protected Singapore data and palette roles', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const data = async name => JSON.parse(await readFile(new URL(import.meta.resolve('agentic-geo/data/'+name))))
+  const areas = await data('sg/planning-areas.geojson')
+  const pack = {...await data('sg/land.json'), areas}
+  const style = directoryStyle(pack,palette)
+  const layers = directorySvgLayers(pack,palette)
+  assert.equal(style.sources.areas.data.features.length,55)
+  assert.equal(layers.length,56)
+  assert.ok(layers.every(layer=>layer.fit===false && layer.polygons.length))
+  assert.equal(layers[1].fill,palette[pack.groupFills[areas.features[0].properties.region] ?? 'area'])
+  const world = await data('world/land.json')
+  assert.ok(directorySvgLayers(world,palette).some(layer=>layer.polygons.length))
 })

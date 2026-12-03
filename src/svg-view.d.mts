@@ -10,6 +10,6 @@ export function projectGeographicPoints(points: readonly Point[], aspect?: numbe
 export function renderSvgView(doc: Document, options: {
   label:string; places: readonly SvgMapPlace[]
   lines?: readonly Line[]; polygons?: readonly Polygon[]; layers?: readonly SvgMapLayer[]
-  world?:SVGSVGElement; water?:string; pointFill?:string; pointOutline?:string; selectedFill?:string
+  water?:string; pointFill?:string; pointOutline?:string; selectedFill?:string
   width?:number; height?:number; onSelect?:(id:string)=>void
 }): SVGSVGElement
