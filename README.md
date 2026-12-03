@@ -15,6 +15,11 @@ deriveRegionalPoiLongitudeSpan([179, -179]);
 // { center: -180, east: 181, spanDegrees: 2, west: 179 }
 ```
 
+`geographicBounds(points)` fits a nonempty iterable of longitude/latitude pairs to the shortest
+wrapped interval. It returns frozen southwest and northeast corners in degrees. East may exceed
+180° across the dateline. Longitudes may be wrapped, latitudes must be within ±90°, and both
+must be finite. A single point produces coincident corners. The renderer owns padding and zoom.
+
 The initial API retains native symbol names and behavior. It computes longitude
 math; consumers retain validation, provenance, precision, storage and publication
 rules. Consumers must choose their own input bounds. Existing callers are not
