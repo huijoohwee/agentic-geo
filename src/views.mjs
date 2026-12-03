@@ -53,8 +53,26 @@ export function openMapLibreView(id, createMap, options, { allowProvider = false
   return map
 }
 
+/** Probe without leaving a context allocated to the test canvas. */
+export function supportsMapWebGL(document) {
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('webgl2')
+    if (!context) return false
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** An unavailable GPU selects the SVG renderer. Malformed styles and other failures stay visible. */
 export function tryOpenOfflineDirectory(createMap, options) {
+  if (!supportsMapWebGL(options.container.ownerDocument)) {
+    assertLocalStyle(options.style)
+    return null
+  }
   try {
     const map = openMapLibreView('offline-directory', createMap, options)
     // MapLibre can return an instance even when its constructor did not get a painter.

@@ -43,13 +43,19 @@ test('region packs and theme changes use supplied geometry and labels', () => {
 })
 test('offline directory falls back only for an unavailable GPU', () => {
   let cleared=0
-  const container={replaceChildren(){cleared++},classList:{remove(){}}}
+  let released=0, supports=true
+  const container={replaceChildren(){cleared++},classList:{remove(){}},ownerDocument:{
+    createElement:()=>({getContext:()=>supports ? {getExtension:()=>({loseContext:()=>{released++}})} : null}),
+  }}
   const style=directoryStyle(pack(103.8,1.3),palette)
   const map={on(){},setProjection(){},getCanvas:()=>({getContext:()=>({})})}
   assert.equal(tryOpenOfflineDirectory(()=>map,{container,style}),map)
   assert.equal(tryOpenOfflineDirectory(()=>({...map,getCanvas:()=>({getContext:()=>null})}),{container,style}),null)
   assert.equal(tryOpenOfflineDirectory(()=>{throw Error('WebGL unavailable')},{container,style}),null)
+  supports=false
   assert.throws(()=>tryOpenOfflineDirectory(()=>map,{container,style:'remote'}),/bundled/)
+  assert.equal(tryOpenOfflineDirectory(()=>assert.fail('A GPU is unavailable'),{container,style}),null)
+  assert.equal(released,3)
   assert.equal(cleared,2)
 })
 test('SVG view handles empty, co-located, dateline, keyboard and polygon holes', () => {
