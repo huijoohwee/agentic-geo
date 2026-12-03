@@ -10,6 +10,12 @@ export interface GeoView {
   readonly accessibleLabel: string
 }
 export const grabMapsHost: 'maps.grab.com'
+export function isPointInMapViewport(map: {
+  getContainer(): {clientWidth: number; clientHeight: number}
+  getCenter(): {lng: number}
+  getRenderWorldCopies(): boolean | null
+  project(point: [number, number]): {x: number; y: number}
+}, point: readonly [number, number] | null): boolean
 export const geoViews: readonly GeoView[]
 export function geoView(id: GeoViewId): GeoView
 export function openMapLibreView<T extends { on(event: 'style.load', fn: () => void): unknown; setProjection(value: {type:'globe'|'mercator'}): unknown }, O extends {container: unknown; style: unknown}>(id: Exclude<GeoViewId,'2d-svg'>, createMap: (options: O) => T, options: O, policy?: {allowProvider?:boolean}): T

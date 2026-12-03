@@ -31,6 +31,10 @@
       "import": "./src/core.mjs"
     },
     "./testing/longitude-cases": "./test/longitude-cases.mjs",
+    "./routes": {
+      "types": "./src/routes.d.mts",
+      "import": "./src/routes.mjs"
+    },
     "./views": {
       "types": "./src/views.d.mts",
       "import": "./src/views.mjs"
