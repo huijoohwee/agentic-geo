@@ -17,3 +17,7 @@ export declare function sphericalDistanceMeters(
   to: readonly [longitude: number, latitude: number],
   radiusMeters: number,
 ): number
+
+export declare function geographicBounds(
+  points: Iterable<readonly [longitude: number, latitude: number]>,
+): readonly [readonly [west: number, south: number], readonly [east: number, north: number]]
