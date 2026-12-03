@@ -51,10 +51,15 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   let picked
   const ring=[[179,0],[-179,0],[179,1],[179,0]]
   const svg=renderSvgView(doc,{label:'Places', polygons:[[ring,ring]], lines:[ring],
-    places:[{label:'A',id:'a',point:[180,0]}],onSelect:id=>{picked=id}})
+    places:[{label:'A',id:'a',point:[180,0]}, {label:'Home',id:'home',point:[179,1],selectable:false}],onSelect:id=>{picked=id}})
   assert.equal(svg.children[0].attrs['fill-rule'],'evenodd')
   assert.equal(svg.children[0].attrs.d.split(' Z').length,3)
   assert.equal(svg.children[1].tag,'polyline')
+  const [,target,mark] = svg.children[2].children
+  assert.deepEqual([target.tag,target.attrs.x,target.attrs.y,target.attrs.width,target.attrs.height],
+    ['rect','-22','-22','44','44'])
+  assert.equal(mark.attrs.r,'6')
+  assert.ok(!svg.children[3].children.some(child=>child.tag==='rect'))
   svg.children[2].events.keydown({key:'Enter',preventDefault(){}})
   assert.equal(picked,'a')
 })
