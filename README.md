@@ -1,7 +1,7 @@
 # agentic-geo
 
-Portable longitude normalization, shortest wrapped spans and unwrapping. MIT.
-Zero production dependencies; no network, model, renderer or host globals.
+Portable geometry and optional geographic views for mobile, desktop and offline applications. MIT.
+The core has zero production dependencies and runs without a browser.
 
 `sphericalDistanceMeters(from, to, radiusMeters)` in `agentic-geo/core` measures the shortest
 surface distance on a sphere. Both points are [longitude, latitude] in degrees within
@@ -20,16 +20,47 @@ wrapped interval. It returns frozen southwest and northeast corners in degrees. 
 180° across the dateline. Longitudes may be wrapped, latitudes must be within ±90°, and both
 must be finite. A single point produces coincident corners. The renderer owns padding and zoom.
 
-The initial API retains native symbol names and behavior. It computes longitude
-math; consumers retain validation, provenance, precision, storage and publication
-rules. Consumers must choose their own input bounds. Existing callers are not
-silently capped. Map rendering remains in its current product owner.
+## Geographic views
 
-Geo remains headless: it owns no page, DOM, renderer, selection selector, or
-annotation-target audit, and it has no Design System runtime dependency. A product
-that renders Geo results owns visible semantic target names and calls the shared
-`agentic-design-system` annotation assertion from its browser release check. Do not
-add annotation markup to this longitude package.
+Import the frozen `geoViews` catalog or use `geoView(id)` from `agentic-geo/views`.
+Existing products can expose the subset for which they have data and a renderer.
+
+| View | ID | Rendering contract |
+| --- | --- | --- |
+| SVG fallback | `2d-svg` | `renderSvgView` draws labelled places, lines and polygons from local coordinates. |
+| GrabMaps | `grabmaps` | An explicitly enabled provider preset for 2D Modern. The host supplies its approved style, transport and credentials. |
+| 2D Classic | `2d` | MapLibre Mercator, classic demo style by default in Graph. |
+| 2D Modern | `2d-modern` | MapLibre Mercator, Liberty style by default in Graph. |
+| 3D Classic | `3d` | MapLibre globe with the classic globe style. |
+| 3D Modern | `3d-modern` | MapLibre globe with the modern style. |
+| Offline directory | `offline-directory` | MapLibre Mercator with bundled land, region boundaries, labels and application-provided places. |
+
+`openMapLibreView` accepts a map factory, a container and an explicitly supplied style. It reapplies the view projection on style load. Supply the existing engine and retain its normal disposal lifecycle in the host. A provider adapter may set `allowProvider` for GrabMaps after the host has authorized it. The registry itself makes zero requests.
+
+### Render an offline directory
+
+```js
+import { openMapLibreView } from 'agentic-geo/views'
+import { directoryStyle } from 'agentic-geo/directory-view'
+import { createMapPanel, readMapPalette } from 'agentic-design-system/map-panel'
+import 'agentic-design-system/map-panel.css'
+
+// The host supplies a MapLibre constructor, inline GeoJSON, its initial camera and source credit.
+export function mountDirectory(parent, MapConstructor, area, fitLocations) {
+  const panel = createMapPanel(parent.ownerDocument, {
+    title: area.label, fitLabel: 'Fit locations', onFit: fitLocations, credit: area.credit,
+  })
+  parent.append(panel.element)
+  const style = directoryStyle(area, readMapPalette(panel.viewport))
+  return openMapLibreView('offline-directory', options => new MapConstructor(options), {
+    container: panel.viewport, center: area.center, zoom: area.zoom, style,
+  })
+}
+```
+
+Load the host's Design System theme and the engine stylesheet before mounting. The region pack supplies WGS84 land and area GeoJSON. It may supply `labelProperty`, `groupProperty` and `groupFills` to map region groups to palette roles. Add place markers using the product's stable record IDs. The host supplies the area name, attribution, selected business action and publication policy. MSME bundles Singapore planning areas. A Malaysian or Chinese deployment can supply its own approved boundaries, local labels, coordinates and licences.
+
+For an SVG surface, import `renderSvgView` from `agentic-geo/svg-view` and pass the owner document, a label, dimensions and places shaped as `{ id, label, point }`. Points use longitude then latitude. `onSelect(id)` enables keyboard and pointer actions. `projectGeographicPoints` exposes the same bounded layout for custom overlays. Host-specific world artwork, animations and selection details stay with the host. Design System owns map tokens, panel chrome, SVG marks and HTML marker appearance.
 
 Run `npm run check`. Both consumers run the same exported compatibility cases at
 `agentic-geo/testing/longitude-cases` against their own installed `core` export.
