@@ -1,3 +1,16 @@
+import {normalizeRegionalPoiLongitude} from './core.mjs'
+
+/** Test a marker center against the visible flat map, including rotation and wrapped world copies. */
+export function isPointInMapViewport(map, point) {
+  if (!point) return false
+  const {clientWidth,clientHeight} = map.getContainer()
+  if (!clientWidth || !clientHeight) return false
+  const center = map.getCenter().lng
+  const longitude = map.getRenderWorldCopies() ? center + normalizeRegionalPoiLongitude(point[0]-center) : point[0]
+  const {x,y} = map.project([longitude,point[1]])
+  return x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight
+}
+
 // Public view IDs preserve persisted Graph modes. GrabMaps is a provider preset of 2D Modern.
 const classic = 'https://demotiles.maplibre.org/style.json'
 const modern = 'https://tiles.openfreemap.org/styles/liberty'

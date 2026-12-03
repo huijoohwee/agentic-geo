@@ -1,5 +1,5 @@
 /** A local data pack supplies inline WGS84 land and region polygons, labels and optional region groups. */
-export function directoryStyle({ land, areas, labelProperty = 'name', groupProperty, groupFills = {} }, palette) {
+export function directoryStyle({ land, areas, route, labelProperty = 'name', groupProperty, groupFills = {} }, palette) {
   if (!land || !areas || typeof land !== 'object' || typeof areas !== 'object')
     throw new TypeError('A directory requires local land and area geometry')
   const groups = Object.entries(groupFills)
@@ -10,12 +10,15 @@ export function directoryStyle({ land, areas, labelProperty = 'name', groupPrope
     }), palette.area] : palette.area
   return { version: 8, sources: {
     land: { type: 'geojson', data: land }, areas: { type: 'geojson', data: areas },
+    ...(route && { 'directory-route': { type: 'geojson', data: route }}),
   }, layers: [
     { id: 'sea', type: 'background', paint: { 'background-color': palette.water } },
     { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': palette.land } },
     { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': palette.boundary, 'line-width': 1 } },
     { id: 'district-fill', type: 'fill', source: 'areas', paint: { 'fill-color': fill } },
     { id: 'district-border', type: 'line', source: 'areas', paint: { 'line-color': palette.boundary, 'line-width': 0.8, 'line-opacity': 0.65 } },
+    ...(route ? [{ id: 'directory-route', type: 'line', source: 'directory-route',
+      layout: { 'line-join':'round', 'line-cap':'round' }, paint: { 'line-color':palette.route ?? palette.label, 'line-width':4 } }] : []),
     { id: 'district-label', type: 'symbol', source: 'areas', minzoom: 10,
       layout: { 'text-field': ['get', labelProperty], 'text-font': ['sans-serif'], 'text-size': 12, 'text-padding': 7 },
       paint: { 'text-color': palette.label, 'text-halo-color': palette.halo, 'text-halo-width': 1.5 } },
