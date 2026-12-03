@@ -11,3 +11,9 @@ export declare function unwrapRegionalPoiLongitude(
   longitude: number,
   span: Pick<RegionalPoiLongitudeSpan, 'west'>,
 ): number
+
+export declare function sphericalDistanceMeters(
+  from: readonly [longitude: number, latitude: number],
+  to: readonly [longitude: number, latitude: number],
+  radiusMeters: number,
+): number
