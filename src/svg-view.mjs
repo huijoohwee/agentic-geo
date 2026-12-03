@@ -42,13 +42,19 @@ export function renderSvgView(doc, { label, places, lines = [], polygons = [], w
     const [x,y] = next()
     const point = node('g',{transform:'translate('+x+' '+y+')','aria-label':place.label,'data-place-id':place.id})
     const title = node('title',{}); title.textContent = place.label
-    point.append(title,node('circle',{r:place.glyph ? 15 : 6,class:'agentic-geo-point'}))
+    point.append(title)
+    const selectable = onSelect && place.selectable !== false
+    if (selectable) {
+      // Keep small map symbols legible while providing a full-size pointer target.
+      point.append(node('rect',{x:-22,y:-22,width:44,height:44,fill:'transparent','aria-hidden':'true'}))
+    }
+    point.append(node('circle',{r:place.glyph ? 15 : 6,class:'agentic-geo-point'}))
     if (place.glyph) {
       const text = node('text',{'text-anchor':'middle',dy:'.35em',class:'agentic-geo-glyph'})
       text.textContent = place.glyph
       point.append(text)
     }
-    if (onSelect && place.selectable !== false) {
+    if (selectable) {
       point.setAttribute('tabindex','0'); point.setAttribute('role','button')
       point.addEventListener('click',()=>onSelect(place.id))
       point.addEventListener('keydown', event=>{
