@@ -90,3 +90,26 @@ test('groupScreenPoints rejects NaN coordinates and non-positive radius', () => 
     assert.throws(() => core.groupScreenPoints([{ id: 'a', x: 0, y: 0 }], radius), RangeError);
   }
 });
+
+test('openStreetMapPointLink builds the OpenStreetMap link from [longitude, latitude]', () => {
+  assert.equal(core.openStreetMapPointLink([103.846, 1.33]), 'https://www.openstreetmap.org/?mlat=1.330000&mlon=103.846000#map=17/1.330000/103.846000');
+  assert.equal(core.openStreetMapPointLink([103.846, 1.33], 12), 'https://www.openstreetmap.org/?mlat=1.330000&mlon=103.846000#map=12/1.330000/103.846000');
+  assert.equal(core.openStreetMapPointLink([-122.4194, -37.7749], 0), 'https://www.openstreetmap.org/?mlat=-37.774900&mlon=-122.419400#map=0/-37.774900/-122.419400');
+  assert.equal(core.openStreetMapPointLink([180, 90], 19), 'https://www.openstreetmap.org/?mlat=90.000000&mlon=180.000000#map=19/90.000000/180.000000');
+});
+
+test('openStreetMapPointLink never prints exponents or negative zero', () => {
+  assert.equal(core.openStreetMapPointLink([1e-7, -1e-7]), 'https://www.openstreetmap.org/?mlat=0.000000&mlon=0.000000#map=17/0.000000/0.000000');
+  assert.equal(core.openStreetMapPointLink([-0, -0]), 'https://www.openstreetmap.org/?mlat=0.000000&mlon=0.000000#map=17/0.000000/0.000000');
+  assert.equal(core.openStreetMapPointLink([-0.0000004, 0.0000006]), 'https://www.openstreetmap.org/?mlat=0.000001&mlon=0.000000#map=17/0.000001/0.000000');
+  assert.doesNotMatch(core.openStreetMapPointLink([-0.4e-6, 1e-21]), /\de[-+]?\d|-0\.0+(?!\d)/u);
+});
+
+test('openStreetMapPointLink rejects invalid points and zoom', () => {
+  for (const point of [[NaN, 0], [0, NaN], [Infinity, 0], [0, -Infinity], [180.1, 0], [-181, 0], [0, 90.1], [0, -91]]) {
+    assert.throws(() => core.openStreetMapPointLink(point), RangeError);
+  }
+  for (const point of [undefined, null, [1], [1, 2, 3], 'ab']) assert.throws(() => core.openStreetMapPointLink(point), TypeError);
+  for (const zoom of [-1, 20, 1.5, NaN, Infinity, '12', null]) assert.throws(() => core.openStreetMapPointLink([0, 0], zoom), RangeError);
+  assert.equal(core.openStreetMapPointLink([0, 0], undefined), core.openStreetMapPointLink([0, 0], 17));
+});
