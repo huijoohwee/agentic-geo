@@ -75,3 +75,5 @@ application deployment in this repository. CI uses public standard Linux runners
 without paid runners, caches or artifact storage. Product deployment authority
 remains with each consumer. Rollback restores the captured predecessor source
 and lockfile through its protected consumer workflow; no data schema is changed.
+
+`groupScreenPoints(points, radiusPixels)` in `agentic-geo/core` groups `{id, x, y}` screen points in pixels. Points whose neighbour chain stays within the radius (inclusive) form one group. Each group returns `{ids, x, y}` with the centroid of its members. Empty input returns `[]`. A non-finite coordinate or a non-positive radius throws `RangeError`.

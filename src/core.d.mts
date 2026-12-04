@@ -21,3 +21,16 @@ export declare function sphericalDistanceMeters(
 export declare function geographicBounds(
   points: Iterable<readonly [longitude: number, latitude: number]>,
 ): readonly [readonly [west: number, south: number], readonly [east: number, north: number]]
+
+export type ScreenPoint<Id = string> = Readonly<{ id: Id, x: number, y: number }>
+
+export type ScreenPointGroup<Id = string> = Readonly<{
+  ids: readonly Id[]
+  x: number
+  y: number
+}>
+
+export declare function groupScreenPoints<Id = string>(
+  points: Iterable<ScreenPoint<Id>>,
+  radiusPixels: number,
+): ScreenPointGroup<Id>[]
