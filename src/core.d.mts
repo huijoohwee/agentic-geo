@@ -18,6 +18,12 @@ export declare function sphericalDistanceMeters(
   radiusMeters: number,
 ): number
 
+/** OpenStreetMap web link for one point. Zoom is an integer from 0 to 19 (default 17). */
+export declare function openStreetMapPointLink(
+  point: readonly [longitude: number, latitude: number],
+  zoom?: number,
+): string
+
 export declare function geographicBounds(
   points: Iterable<readonly [longitude: number, latitude: number]>,
 ): readonly [readonly [west: number, south: number], readonly [east: number, north: number]]

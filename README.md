@@ -76,4 +76,6 @@ without paid runners, caches or artifact storage. Product deployment authority
 remains with each consumer. Rollback restores the captured predecessor source
 and lockfile through its protected consumer workflow; no data schema is changed.
 
+`openStreetMapPointLink([longitude, latitude], zoom = 17)` in `agentic-geo/core` returns `https://www.openstreetmap.org/?mlat=<lat>&mlon=<lon>#map=<zoom>/<lat>/<lon>` for one public point. It needs no key and opens on desktop and phone. Coordinates print with six fixed decimals, never in exponent form and never as `-0`. Zoom is an integer from 0 to 19. A malformed point throws `TypeError`; a non-finite or out-of-range coordinate or zoom throws `RangeError`. It only builds the string and sends no request. This is the first vendor host in core, which is otherwise vendor-free; it is the one link export, so hosts do not build map links themselves.
+
 `groupScreenPoints(points, radiusPixels)` in `agentic-geo/core` groups `{id, x, y}` screen points in pixels. Points whose neighbour chain stays within the radius (inclusive) form one group. Each group returns `{ids, x, y}` with the centroid of its members. Empty input returns `[]`. A non-finite coordinate or a non-positive radius throws `RangeError`.

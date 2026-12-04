@@ -101,6 +101,17 @@ export function geographicBounds(points) {
   return Object.freeze([Object.freeze([west, south]), Object.freeze([east, north])])
 }
 
+// Six decimals is about 0.1 m. toFixed never prints an exponent, and "-0.000000" becomes "0.000000".
+const linkDecimal = (value) => value.toFixed(6).replace(/^-(?=0\.0+$)/, '')
+
+/** OpenStreetMap web link for one [longitude, latitude] point; zoom is an integer 0-19, default 17. */
+export function openStreetMapPointLink(point, zoom = 17) {
+  validatePoint(point)
+  if (!Number.isInteger(zoom) || zoom < 0 || zoom > 19) throw new RangeError('Zoom must be an integer from 0 to 19')
+  const lon = linkDecimal(point[0]), lat = linkDecimal(point[1])
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${zoom}/${lat}/${lon}`
+}
+
 /**
  * Groups screen points (pixels) whose neighbour chains stay within radiusPixels.
  * Two points are neighbours when their distance is at most the radius. Each group
