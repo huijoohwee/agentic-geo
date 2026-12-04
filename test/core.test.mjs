@@ -61,3 +61,32 @@ test('published entry has no imports, dynamic evaluation, runtime globals or eff
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.deepEqual(pkg.dependencies ?? {}, {});
 });
+
+test('groupScreenPoints joins identical and chained points and keeps distant ones apart', () => {
+  const groups = core.groupScreenPoints([
+    { id: 'a', x: 10, y: 10 },
+    { id: 'b', x: 10, y: 10 },
+    { id: 'c', x: 100, y: 100 },
+    { id: 'd', x: 16, y: 10 },
+    { id: 'e', x: 22, y: 10 },
+  ], 7);
+  assert.deepEqual(groups, [
+    { ids: ['a', 'b', 'd', 'e'], x: 14.5, y: 10 },
+    { ids: ['c'], x: 100, y: 100 },
+  ]);
+});
+
+test('groupScreenPoints treats the radius as inclusive and returns [] for empty input', () => {
+  const pair = [{ id: 1, x: 0, y: 0 }, { id: 2, x: 3, y: 4 }];
+  assert.deepEqual(core.groupScreenPoints(pair, 5), [{ ids: [1, 2], x: 1.5, y: 2 }]);
+  assert.equal(core.groupScreenPoints(pair, 4.99).length, 2);
+  assert.deepEqual(core.groupScreenPoints([], 10), []);
+});
+
+test('groupScreenPoints rejects NaN coordinates and non-positive radius', () => {
+  assert.throws(() => core.groupScreenPoints([{ id: 'a', x: NaN, y: 0 }], 5), RangeError);
+  assert.throws(() => core.groupScreenPoints([{ id: 'a', x: 0, y: NaN }], 5), RangeError);
+  for (const radius of [0, -1, NaN, Infinity, '5']) {
+    assert.throws(() => core.groupScreenPoints([{ id: 'a', x: 0, y: 0 }], radius), RangeError);
+  }
+});
