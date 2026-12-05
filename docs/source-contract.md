@@ -45,3 +45,15 @@ Rollback restores each captured predecessor pin and native source through the
 consumer's protected workflow. Commerce has no persisted-data migration. Keep
 the predecessor source and exact package tarball recoverable. Renderer phases,
 real-money pilot, clean integrator timing and shared-fix economics remain open.
+
+## Google Maps Experience MCP projection boundary
+
+`agentic-geo/maps-mcp` and E5 (`1e5`) polylines in `agentic-geo/routes` extend the
+portable geometry surface without modifying `src/core.mjs` or adding runtime
+dependencies, DOM access or network transport. Google `{ latitude, longitude }`
+and `{ low, high }` viewports project into frozen `[longitude, latitude]` tuples
+and dateline-aware `geographicBounds`, preserving exact `Google Maps` attribution,
+`translate: 'no'`, `googleMapsLinks`, `saveToMapsUrl` and `WALK` beta warnings
+while stripping ephemeral `contentToken` and `retrievalToken` values from GeoJSON
+output. Hosted MCP transport, credentials and `$0` hard-cap reservations remain
+with `agentic-gateway` and each product host.

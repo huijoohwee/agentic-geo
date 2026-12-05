@@ -79,3 +79,29 @@ and lockfile through its protected consumer workflow; no data schema is changed.
 `openStreetMapPointLink([longitude, latitude], zoom = 17)` in `agentic-geo/core` returns `https://www.openstreetmap.org/?mlat=<lat>&mlon=<lon>#map=<zoom>/<lat>/<lon>` for one public point. It needs no key and opens on desktop and phone. Coordinates print with six fixed decimals, never in exponent form and never as `-0`. Zoom is an integer from 0 to 19. A malformed point throws `TypeError`; a non-finite or out-of-range coordinate or zoom throws `RangeError`. It only builds the string and sends no request. This is the first vendor host in core, which is otherwise vendor-free; it is the one link export, so hosts do not build map links themselves.
 
 `groupScreenPoints(points, radiusPixels)` in `agentic-geo/core` groups `{id, x, y}` screen points in pixels. Points whose neighbour chain stays within the radius (inclusive) form one group. Each group returns `{ids, x, y}` with the centroid of its members. Empty input returns `[]`. A non-finite coordinate or a non-positive radius throws `RangeError`.
+
+## Google Maps Experience MCP projections
+
+`agentic-geo/maps-mcp` provides headless, zero-dependency, network-free coordinate and view projections
+for Google Maps Experience agent tools MCP payloads (`search_places`, `search_along_route`,
+`compute_routes`, `lookup_weather`, `resolve_names`, `resolve_maps_urls`). Transport, credentials and
+`$0` hard-cap reservations remain with `agentic-gateway` and the host.
+
+- Coordinate and bounds helpers (`mapsLatLngToLngLat`, `lngLatToMapsLatLng`, `mapsViewportToBounds`,
+  `boundsToMapsViewport`, `pointsToMapsViewport`, `mapsCircleBiasFromPoint`, `mapsWaypointFromInput`,
+  `mapsDistanceMeters`) swap between Google `{ latitude, longitude }` / `{ low, high }` viewports and
+  frozen `[longitude, latitude]` tuples / dateline-aware `geographicBounds`, rejecting `NaN`, `±Infinity`
+  and out-of-range coordinates.
+- `decodePolyline5ToLngLatPairs` and `encodeLngLatPairsToPolyline5` in `agentic-geo/routes` (and
+  `decodeGoogleMapsPolyline` / `encodeGoogleMapsPolyline` in `agentic-geo/maps-mcp`) handle Google's E5
+  (`1e5`) latitude-first encoded polylines separately from `decodePolyline6ToLngLatPairs` (`1e6`).
+- Tool projectors (`projectSearchPlacesResponse`, `projectSearchAlongRouteResponse`,
+  `projectComputeRoutesResponse`, `projectLookupWeatherResponse`, `projectResolveNamesResponse`,
+  `projectResolveMapsUrlsResponse`) preserve exact `Google Maps` attribution (including top-level and
+  per-domain weather attributions), `places/{id}` IDs, all five `googleMapsLinks` URLs, optional route
+  `legs`/`steps`/`viewport`, verbatim `saveToMapsUrl` on Google Maps hosts, strict batch failure/confidence
+  checks, and the `WALK` beta warning without persisting ephemeral `contentToken` or `retrievalToken`
+  values into GeoJSON features.
+- `toMapsSvgScene`, `toMapsDirectoryPack` and `assertGoogleMapsSurfacePolicy` compose `renderSvgView` and
+  `directoryStyle` inputs on local non-tile views (`2d-svg`, `offline-directory`) and reject non-Google
+  third-party tile views unless the host explicitly authorizes a Google Maps basemap.
