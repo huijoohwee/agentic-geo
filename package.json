@@ -34,7 +34,10 @@
       "types": "./src/core.d.mts",
       "import": "./src/core.mjs"
     },
-    "./testing/longitude-cases": "./test/longitude-cases.mjs",
+    "./testing/longitude-cases": {
+      "types": "./test/longitude-cases.d.mts",
+      "import": "./test/longitude-cases.mjs"
+    },
     "./routes": {
       "types": "./src/routes.d.mts",
       "import": "./src/routes.mjs"
@@ -63,6 +66,7 @@
   "files": [
     "src",
     "test/longitude-cases.mjs",
+    "test/longitude-cases.d.mts",
     "LICENSE",
     "README.md",
     "docs/source-contract.md",

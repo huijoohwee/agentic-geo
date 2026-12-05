@@ -195,20 +195,36 @@ export function normalizeGoogleMapsAttribution(attribution, { fallbackUrl = null
   let url = fallbackUrl === null ? null : httpsUrl(fallbackUrl, 'fallback attribution')
   if (attribution !== undefined && attribution !== null) {
     if (!isRecord(attribution)) throw new TypeError('Expected attribution { title, url? } object')
-    if (attribution.title !== undefined) sourceTitle = nonEmptyText(attribution.title, 'attribution.title')
-    const rawUrl = attribution.url ?? attribution.uri
-    if (rawUrl !== undefined && rawUrl !== '') url = httpsUrl(rawUrl, 'attribution.url')
+    const rawTitle = attribution.title !== undefined ? attribution.title : attribution.text
+    if (rawTitle !== undefined && rawTitle !== null) sourceTitle = nonEmptyText(rawTitle, 'attribution.title')
+    const rawUrl = attribution.url !== undefined ? attribution.url : attribution.uri
+    if (rawUrl !== undefined && rawUrl !== null && rawUrl !== '') url = httpsUrl(rawUrl, 'attribution.url')
   }
   const creditText = sourceTitle === GOOGLE_MAPS_ATTRIBUTION_TEXT
     ? GOOGLE_MAPS_ATTRIBUTION_TEXT
     : `${GOOGLE_MAPS_ATTRIBUTION_TEXT} · ${sourceTitle}`
-  return freeze({ provider: GOOGLE_MAPS_ATTRIBUTION_TEXT, sourceTitle, creditText, url, nowrap: true, translate: 'no' })
+  return freeze({
+    provider: GOOGLE_MAPS_ATTRIBUTION_TEXT, sourceTitle, creditText, url,
+    nowrap: true, noWrap: true, translate: 'no',
+  })
 }
 
 export function collectAttributions(items) {
   const seen = new Map()
+  const expanded = []
   for (const item of items) {
-    const norm = isRecord(item) && item.provider === GOOGLE_MAPS_ATTRIBUTION_TEXT ? item : normalizeGoogleMapsAttribution(item)
+    if (item === undefined || item === null) continue
+    if (isRecord(item) && Array.isArray(item.sources)) {
+      if (item.sources.length) expanded.push(...item.sources)
+      else expanded.push(item)
+    } else {
+      expanded.push(item)
+    }
+  }
+  for (const item of expanded) {
+    const norm = isRecord(item) && item.provider === GOOGLE_MAPS_ATTRIBUTION_TEXT && item.noWrap === true
+      ? item
+      : normalizeGoogleMapsAttribution(item)
     const key = `${norm.creditText}|${norm.url ?? ''}`
     if (!seen.has(key)) seen.set(key, norm)
   }
@@ -256,6 +272,15 @@ export function unwrapMapsMcpToolResult(input) {
       : 'Google Maps MCP tool returned an error'
     throw new Error(detail)
   }
+  if (input.error !== undefined && input.error !== null) {
+    const detail = typeof input.error === 'string'
+      ? input.error
+      : (isRecord(input.error) && typeof input.error.message === 'string' && input.error.message
+        ? input.error.message
+        : 'Google Maps MCP error')
+    throw new Error(detail)
+  }
+  if (input.jsonrpc === '2.0' && isRecord(input.result)) return unwrapMapsMcpToolResult(input.result)
   if (isRecord(input.structuredContent)) return input.structuredContent
   if (Array.isArray(input.content) && !['places', 'results', 'routes', 'entities', 'weather', 'airQuality', 'air_quality', 'pollen', 'returnedLocation', 'returned_location'].some(k => k in input)) {
     const textBlock = input.content.find(entry => isRecord(entry) && entry.type === 'text' && typeof entry.text === 'string')

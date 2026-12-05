@@ -68,11 +68,11 @@ function normalizeLinks(raw, fallbackPlaceUrl) {
   if (raw !== undefined && raw !== null) {
     if (!isRecord(raw)) throw new TypeError('Expected googleMapsLinks object')
     for (const [camel, ...aliases] of LINK_FIELDS) {
-      const value = raw[camel] ?? aliases.map(k => raw[k]).find(v => v !== undefined)
+      const value = [raw[camel], ...aliases.map(k => raw[k])].find(v => v !== undefined && v !== null)
       if (value !== undefined && value !== '') out[camel] = httpsUrl(value, `googleMapsLinks.${camel}`)
     }
   }
-  if (!out.placeUrl && fallbackPlaceUrl !== undefined && fallbackPlaceUrl !== '') {
+  if (!out.placeUrl && fallbackPlaceUrl !== undefined && fallbackPlaceUrl !== null && fallbackPlaceUrl !== '') {
     out.placeUrl = httpsUrl(fallbackPlaceUrl, 'googleMapsUri')
   }
   return freeze(out)
@@ -154,17 +154,18 @@ export function projectSearchAlongRouteResponse(payload, options = {}) {
 }
 
 function parseSpanMetrics(item, label) {
-  const rawDistance = item.distanceMeters ?? item.distance_meters
-  if (rawDistance !== undefined && (typeof rawDistance !== 'number' || !Number.isFinite(rawDistance) || rawDistance < 0)) {
+  const rawDistance = item.distanceMeters !== undefined ? item.distanceMeters : item.distance_meters
+  const hasDistance = rawDistance !== undefined && rawDistance !== null
+  if (hasDistance && (typeof rawDistance !== 'number' || !Number.isFinite(rawDistance) || rawDistance < 0)) {
     throw new RangeError(`${label} distanceMeters must be a non-negative finite number`)
   }
   const rawDur = item.duration ?? item.staticDuration ?? item.static_duration
   const durationSeconds = rawDur !== undefined && rawDur !== null && rawDur !== '' ? parseGoogleDurationSeconds(rawDur) : null
   const durationText = durationSeconds !== null ? (typeof rawDur === 'string' ? nonEmptyText(rawDur, `${label}.duration`) : `${durationSeconds}s`) : null
-  const rawPoly = item.encodedPolyline ?? item.encoded_polyline ??
-    (isRecord(item.polyline) ? (item.polyline.encodedPolyline ?? item.polyline.encoded_polyline) : undefined)
+  const polyPoly = isRecord(item.polyline) ? (item.polyline.encodedPolyline ?? item.polyline.encoded_polyline) : undefined
+  const rawPoly = [item.encodedPolyline, item.encoded_polyline, polyPoly].find(v => v !== undefined && v !== null)
   const coordinates = rawPoly !== undefined ? freeze(decodeGoogleMapsPolyline(rawPoly)) : freeze([])
-  return { distanceMeters: rawDistance !== undefined ? cleanZero(rawDistance) : null, durationText, durationSeconds, coordinates }
+  return { distanceMeters: hasDistance ? cleanZero(rawDistance) : null, durationText, durationSeconds, coordinates }
 }
 
 function projectRouteSpan(item, label) {
@@ -181,7 +182,8 @@ function projectRouteSpan(item, label) {
 export function projectComputeRoutesResponse(payload, { travelMode } = {}) {
   const data = unwrapMapsMcpToolResult(payload)
   if (!Array.isArray(data.routes)) throw new TypeError('compute_routes response requires a routes array')
-  const rawMode = nonEmptyText(travelMode ?? data.travelMode ?? data.travel_mode ?? 'DRIVE', 'travelMode').toUpperCase()
+  const inferredMode = typeof data.walkingBetaWarning === 'string' && data.walkingBetaWarning.trim() ? 'WALK' : 'DRIVE'
+  const rawMode = nonEmptyText(travelMode ?? data.travelMode ?? data.travel_mode ?? inferredMode, 'travelMode').toUpperCase()
   const mode = rawMode === 'ROUTE_TRAVEL_MODE_UNSPECIFIED' ? 'DRIVE' : rawMode
   const routes = data.routes.map((route, index) => {
     if (!isRecord(route)) throw new TypeError('Expected route object')
@@ -204,7 +206,7 @@ export function projectComputeRoutesResponse(payload, { travelMode } = {}) {
   const lines = freeze(drawable.map(r => r.coordinates))
   const allVertices = routes.flatMap(r => r.coordinates.length ? r.coordinates : (r.bounds ?? []))
   const bounds = allVertices.length ? geographicBounds(allVertices) : null
-  const { attributions, creditText } = collectAttributions(routes.map(r => r.attribution))
+  const { attributions, creditText } = collectAttributions([data.attribution, ...routes.map(r => r.attribution)])
   const routeFeatureCollection = freeze({
     type: 'FeatureCollection', attribution: creditText,
     features: freeze(drawable.map(r => freeze({
@@ -234,11 +236,14 @@ export function projectLookupWeatherResponse(payload, { id = 'weather-location',
   let point = null, placeId = null, address = null
   if (rawLoc !== undefined && rawLoc !== null) {
     if (!isRecord(rawLoc)) throw new TypeError('Expected returnedLocation object')
-    const latLng = rawLoc.latLng ?? rawLoc.lat_lng
-    const rawPid = rawLoc.placeId ?? rawLoc.place_id
-    if (latLng !== undefined) point = mapsLatLngToLngLat(latLng)
-    if (rawPid !== undefined) placeId = normalizeGooglePlaceResource(rawPid).id
-    if (rawLoc.address !== undefined) address = nonEmptyText(rawLoc.address, 'returnedLocation.address')
+    const latLng = rawLoc.latLng !== undefined ? rawLoc.latLng : rawLoc.lat_lng
+    const rawPid = rawLoc.placeId !== undefined ? rawLoc.placeId : rawLoc.place_id
+    if (latLng !== undefined && latLng !== null) point = mapsLatLngToLngLat(latLng)
+    else if (rawLoc.pointLngLat !== undefined && rawLoc.pointLngLat !== null) point = freeze(coerceToLngLat(rawLoc.pointLngLat))
+    if (rawPid !== undefined && rawPid !== null && rawPid !== '') placeId = normalizeGooglePlaceResource(rawPid).id
+    if (rawLoc.address !== undefined && rawLoc.address !== null && rawLoc.address !== '') {
+      address = nonEmptyText(rawLoc.address, 'returnedLocation.address')
+    }
   }
   const rawTz = data.timeZone ?? data.time_zone
   const timeZone = typeof rawTz === 'string' && rawTz.trim()
@@ -295,8 +300,11 @@ function projectResolutionBatch(data, entries, includeConfidence) {
     if (includeConfidence && entry.entity !== undefined && entry.entity !== null && !isRecord(entry.entity)) {
       throw new TypeError('Expected resolve_names entity object')
     }
-    const placeRef = includeConfidence ? (isRecord(entry.entity) ? entry.entity.place : undefined) : entry.place
-    const resolved = placeRef !== undefined && placeRef !== ''
+    const gatewayProjected = typeof entry.resolved === 'boolean' && (data.provider === 'google-maps' || 'resourceName' in entry)
+    const placeRef = includeConfidence
+      ? (isRecord(entry.entity) ? entry.entity.place : (gatewayProjected && entry.resolved ? (entry.place ?? entry.resourceName ?? entry.id) : undefined))
+      : (entry.place ?? (gatewayProjected && entry.resolved ? (entry.resourceName ?? entry.id) : undefined))
+    const resolved = placeRef !== undefined && placeRef !== null && placeRef !== ''
     const parsed = resolved ? normalizeGooglePlaceResource(placeRef) : null
     let confidence = null
     if (includeConfidence && entry.confidence !== undefined && entry.confidence !== null) {
@@ -305,10 +313,15 @@ function projectResolutionBatch(data, entries, includeConfidence) {
       }
       if (resolved) confidence = entry.confidence
     }
+    let itemError = failures.get(index) ?? null
+    if (!resolved && itemError === null && entry.error !== undefined && entry.error !== null) {
+      if (!isRecord(entry.error) || !Number.isInteger(entry.error.code)) throw new TypeError('Invalid resolution entry error')
+      itemError = freeze({ code: entry.error.code, message: typeof entry.error.message === 'string' ? entry.error.message : '' })
+    }
     return freeze({
       index, resolved, id: parsed?.id ?? null, resourceName: parsed?.resourceName ?? null,
       ...(includeConfidence ? { confidence } : {}),
-      error: resolved ? null : (failures.get(index) ?? null),
+      error: resolved ? null : itemError,
     })
   })
   return freeze({
@@ -331,28 +344,52 @@ export function projectResolveMapsUrlsResponse(payload) {
   return projectResolutionBatch(data, data.entities, false)
 }
 
-/** Composes projected Google Maps MCP places, routes, and weather into a compliant SVG view scene. */
+function uniqueById(items) {
+  const seen = new Set(), out = []
+  for (const item of items) {
+    if (!seen.has(item.id)) { seen.add(item.id); out.push(item) }
+  }
+  return out
+}
+
+function collectResolutionMeta(namesProjection, urlsProjection) {
+  const batch = [namesProjection, urlsProjection].filter(Boolean)
+  const resolvedPlaceIds = freeze([...new Set(batch.flatMap(b => b.resolvedIds ?? []))])
+  const saveToMapsUrls = freeze([...new Set(batch.map(b => b.saveToMapsUrl).filter(Boolean))])
+  return { resolvedPlaceIds, saveToMapsUrls }
+}
+
+/** Composes projected Google Maps MCP places, routes, weather, and resolutions into a compliant SVG view scene. */
 export function toMapsSvgScene({
-  label, placesProjection = null, routesProjection = null, weatherProjection = null, viewId = '2d-svg', allowGoogleBasemap = false,
+  label, placesProjection = null, alongRouteProjection = null, routesProjection = null, weatherProjection = null,
+  namesProjection = null, urlsProjection = null, viewId = '2d-svg', allowGoogleBasemap = false,
 }) {
   assertGoogleMapsSurfacePolicy(viewId, { allowGoogleBasemap })
   const sceneLabel = nonEmptyText(label, 'scene label')
-  const places = [...(placesProjection?.svgPlaces ?? []), ...(weatherProjection?.svgPlace ? [weatherProjection.svgPlace] : [])]
+  const places = uniqueById([
+    ...(placesProjection?.svgPlaces ?? []),
+    ...(alongRouteProjection?.svgPlaces ?? []),
+    ...(weatherProjection?.svgPlace ? [weatherProjection.svgPlace] : []),
+  ])
   const lines = [...(routesProjection?.lines ?? [])]
   const coords = [...places.map(p => p.point), ...lines.flat()]
   const { attributions, creditText } = collectAttributions([
-    ...(placesProjection?.attributions ?? []), ...(routesProjection?.attributions ?? []), ...(weatherProjection?.attributions ?? []),
+    ...(placesProjection?.attributions ?? []), ...(alongRouteProjection?.attributions ?? []),
+    ...(routesProjection?.attributions ?? []), ...(weatherProjection?.attributions ?? []),
   ])
+  const { resolvedPlaceIds, saveToMapsUrls } = collectResolutionMeta(namesProjection, urlsProjection)
   return freeze({
     label: sceneLabel, places: freeze(places), lines: freeze(lines),
     bounds: coords.length ? geographicBounds(coords) : null,
     attributions, creditText, walkingBetaWarning: routesProjection?.walkingBetaWarning ?? null,
+    resolvedPlaceIds, saveToMapsUrls,
   })
 }
 
-/** Composes local land/area geometry with projected Google Maps MCP routes for offline-directory rendering. */
+/** Composes local land/area geometry with projected Google Maps MCP routes and places for offline-directory rendering. */
 export function toMapsDirectoryPack({
-  land, areas, routesProjection = null, placesProjection = null, labelProperty, groupProperty, groupFills,
+  land, areas, routesProjection = null, placesProjection = null, alongRouteProjection = null, weatherProjection = null,
+  namesProjection = null, urlsProjection = null, labelProperty, groupProperty, groupFills,
   viewId = 'offline-directory', allowGoogleBasemap = false,
 }) {
   assertGoogleMapsSurfacePolicy(viewId, { allowGoogleBasemap })
@@ -367,10 +404,30 @@ export function toMapsDirectoryPack({
     ...(groupProperty !== undefined ? { groupProperty } : {}),
     ...(groupFills !== undefined ? { groupFills } : {}),
   })
-  const coords = [...(placesProjection?.svgPlaces?.map(p => p.point) ?? []), ...(routesProjection?.lines?.flat() ?? [])]
-  const { attributions, creditText } = collectAttributions([...(placesProjection?.attributions ?? []), ...(routesProjection?.attributions ?? [])])
+  const placeFeatures = uniqueById([
+    ...(placesProjection?.featureCollection?.features ?? []),
+    ...(alongRouteProjection?.featureCollection?.features ?? []),
+    ...(weatherProjection?.feature ? [weatherProjection.feature] : []),
+  ])
+  const coords = [
+    ...uniqueById([
+      ...(placesProjection?.svgPlaces ?? []),
+      ...(alongRouteProjection?.svgPlaces ?? []),
+      ...(weatherProjection?.svgPlace ? [weatherProjection.svgPlace] : []),
+    ]).map(p => p.point),
+    ...(routesProjection?.lines?.flat() ?? []),
+  ]
+  const { attributions, creditText } = collectAttributions([
+    ...(placesProjection?.attributions ?? []), ...(alongRouteProjection?.attributions ?? []),
+    ...(routesProjection?.attributions ?? []), ...(weatherProjection?.attributions ?? []),
+  ])
+  const placesFeatureCollection = freeze({
+    type: 'FeatureCollection', attribution: creditText, features: freeze(placeFeatures),
+  })
+  const { resolvedPlaceIds, saveToMapsUrls } = collectResolutionMeta(namesProjection, urlsProjection)
   return freeze({
-    pack, bounds: coords.length ? geographicBounds(coords) : null,
+    pack, placesFeatureCollection, bounds: coords.length ? geographicBounds(coords) : null,
     attributions, creditText, walkingBetaWarning: routesProjection?.walkingBetaWarning ?? null,
+    resolvedPlaceIds, saveToMapsUrls,
   })
 }

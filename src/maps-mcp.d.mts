@@ -42,6 +42,7 @@ export interface GoogleMapsAttribution {
   readonly creditText: string
   readonly url: string | null
   readonly nowrap: true
+  readonly noWrap: true
   readonly translate: 'no'
 }
 
@@ -212,11 +213,33 @@ export declare function projectLookupWeatherResponse(
 ): ProjectedWeatherResponse
 export declare function projectResolveNamesResponse(payload: unknown): ProjectedResolutionResponse
 export declare function projectResolveMapsUrlsResponse(payload: unknown): ProjectedResolutionResponse
+export type MapsDirectoryPaletteRole =
+  | 'water'
+  | 'land'
+  | 'area'
+  | 'area-muted'
+  | 'boundary'
+  | 'label'
+  | 'halo'
+  | 'route'
+
+export interface MapsDirectoryPack {
+  land: object
+  areas: object
+  route?: object
+  labelProperty?: string
+  groupProperty?: string
+  groupFills?: Record<string, MapsDirectoryPaletteRole>
+}
+
 export declare function toMapsSvgScene(options: {
   label: string
   placesProjection?: ProjectedPlacesResponse | null
+  alongRouteProjection?: ProjectedPlacesResponse | null
   routesProjection?: ProjectedRoutesResponse | null
   weatherProjection?: ProjectedWeatherResponse | null
+  namesProjection?: ProjectedResolutionResponse | null
+  urlsProjection?: ProjectedResolutionResponse | null
   viewId?: string
   allowGoogleBasemap?: boolean
 }): Readonly<{
@@ -227,21 +250,34 @@ export declare function toMapsSvgScene(options: {
   attributions: readonly GoogleMapsAttribution[]
   creditText: string
   walkingBetaWarning: string | null
+  resolvedPlaceIds: readonly string[]
+  saveToMapsUrls: readonly string[]
 }>
 export declare function toMapsDirectoryPack(options: {
   land: object
   areas: object
   routesProjection?: ProjectedRoutesResponse | null
   placesProjection?: ProjectedPlacesResponse | null
+  alongRouteProjection?: ProjectedPlacesResponse | null
+  weatherProjection?: ProjectedWeatherResponse | null
+  namesProjection?: ProjectedResolutionResponse | null
+  urlsProjection?: ProjectedResolutionResponse | null
   labelProperty?: string
   groupProperty?: string
-  groupFills?: Record<string, keyof import('./directory-view.mjs').MapPalette>
+  groupFills?: Record<string, MapsDirectoryPaletteRole>
   viewId?: string
   allowGoogleBasemap?: boolean
 }): Readonly<{
-  pack: Readonly<import('./directory-view.mjs').DirectoryPack>
+  pack: Readonly<MapsDirectoryPack>
+  placesFeatureCollection: Readonly<{
+    type: 'FeatureCollection'
+    attribution: string
+    features: readonly object[]
+  }>
   bounds: GeographicBounds | null
   attributions: readonly GoogleMapsAttribution[]
   creditText: string
   walkingBetaWarning: string | null
+  resolvedPlaceIds: readonly string[]
+  saveToMapsUrls: readonly string[]
 }>
