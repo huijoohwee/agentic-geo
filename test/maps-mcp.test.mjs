@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import {
   GOOGLE_MAPS_ATTRIBUTION_TEXT,
+  GOOGLE_MAPS_CONFIDENCE_LEVELS,
   GOOGLE_MAPS_LOCAL_VIEW_IDS,
   GOOGLE_MAPS_MCP_TOOLS,
   GOOGLE_MAPS_WALKING_BETA_WARNING,
@@ -108,6 +109,20 @@ test('mapsViewportToBounds and boundsToMapsViewport round-trip across normal and
     low: { latitude: -90, longitude: -180 },
     high: { latitude: 90, longitude: 180 },
   })
+  assert.deepEqual(boundsToMapsViewport([[0, -10], [360, 10]]), {
+    low: { latitude: -10, longitude: -180 },
+    high: { latitude: 10, longitude: 180 },
+  })
+  const equalGapViewport = boundsToMapsViewport([[120, -10], [360, 10]])
+  assert.deepEqual(equalGapViewport, {
+    low: { latitude: -10, longitude: 120 },
+    high: { latitude: 10, longitude: 0 },
+  })
+  assert.deepEqual(mapsViewportToBounds(equalGapViewport), [[120, -10], [360, 10]])
+  assert.deepEqual(boundsToMapsViewport([[180, 0], [180, 10]]), {
+    low: { latitude: 0, longitude: 180 },
+    high: { latitude: 10, longitude: 180 },
+  })
 
   assert.throws(
     () => mapsViewportToBounds({ low: { latitude: 10, longitude: 0 }, high: { latitude: 5, longitude: 1 } }),
@@ -123,6 +138,9 @@ test('circle bias, waypoints, and spherical distance enforce strict MCP bounds',
   })
   assert.deepEqual(mapsCircleBiasFromPoint([103.85, 1.29], 50_000), {
     circle: { center: { latitude: 1.29, longitude: 103.85 }, radius_meters: 50_000 },
+  })
+  assert.deepEqual(mapsCircleBiasFromPoint([103.85, 1.29], 2_500, { casing: 'camel' }), {
+    circle: { center: { latitude: 1.29, longitude: 103.85 }, radiusMeters: 2_500 },
   })
   for (const radius of [0, -5, 50_000.1, NaN, Infinity, '100']) {
     assert.throws(() => mapsCircleBiasFromPoint([103.85, 1.29], radius), RangeError)
@@ -164,8 +182,13 @@ test('Google E5 (1e5) polylines decode and encode distinctly from polyline6 (1e6
 
   const datelineTrack = [[179.98321, -0.00001], [-179.98321, 0.00001]]
   assert.deepEqual(decodeGoogleMapsPolyline(encodeGoogleMapsPolyline(datelineTrack)), datelineTrack)
+  assert.deepEqual(decodeGoogleMapsPolyline(''), [])
+  assert.equal(encodeGoogleMapsPolyline([]), '')
+  assert.deepEqual(decodeGoogleMapsPolyline('  _p~iF~ps|U  ', { strict: false }), [[-120.2, 38.5]])
+  // Standard 7-chunk 32-bit padded varints decode cleanly when high bits stay within 32-bit signed range.
+  assert.deepEqual(decodeGoogleMapsPolyline('______?______?'), [[0, 0]])
 
-  for (const malformed of ['_p~iF', '??_', '~~~~~~?A']) {
+  for (const malformed of ['_p~iF', '??_', '   ', '_p~iF~ps|U ', '~~~~~~?A', '~~~~~~C?', '~~~~~~~?']) {
     assert.throws(() => decodeGoogleMapsPolyline(malformed), RangeError)
   }
   assert.throws(() => decodeGoogleMapsPolyline(null), TypeError)
@@ -225,24 +248,51 @@ test('search_places and search_along_route project coordinates, bounds, links, d
   )
 
   const alongRoute = projectSearchAlongRouteResponse({
-    summary: 'Charging stop [0]',
-    results: [{
-      place: {
-        place: 'places/ChIJcharger1',
-        id: 'ChIJcharger1',
-        location: { latitude: 38.5, longitude: -120.2 },
-        googleMapsLinks: { placeUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJcharger1' },
-        attribution: { title: 'ChargePartner', url: 'https://www.google.com/maps' },
+    summary: 'Charging stop [0] and rest stop [1]',
+    results: [
+      {
+        place: {
+          place: 'places/EhRDaElKY2hhcmdlcjErPTQ1Ng==',
+          id: 'EhRDaElKY2hhcmdlcjErPTQ1Ng==',
+          location: { latitude: 38.5, longitude: -120.2 },
+          viewport: { low: { latitude: 38.49, longitude: -120.21 }, high: { latitude: 38.51, longitude: -120.19 } },
+          googleMapsLinks: {
+            placeUrl: 'https://www.google.com/maps/place/?q=place_id:EhRDaElKY2hhcmdlcjErPTQ1Ng==',
+            photosUrl: 'https://www.google.com/maps/place/?q=place_id:EhRDaElKY2hhcmdlcjErPTQ1Ng==&photos=1',
+            writeAReviewUrl: 'https://www.google.com/maps/place/?q=place_id:EhRDaElKY2hhcmdlcjErPTQ1Ng==&review=1',
+          },
+          attribution: { title: 'ChargePartner', url: 'https://www.google.com/maps' },
+        },
+        detourSummary: { detourDuration: { seconds: '180', nanos: 0 }, localizedDetourDistance: '1.2 mi' },
       },
-      detourSummary: { detourDuration: '180s', localizedDetourDistance: '1.2 mi' },
-    }],
+      {
+        place: {
+          place: 'places/ChIJreststop2',
+          location: { latitude: 38.6, longitude: -120.3 },
+          googleMapsUri: 'https://www.google.com/maps/place/?q=place_id:ChIJreststop2',
+        },
+        detourSummary: {},
+      },
+    ],
   })
   assert.equal(alongRoute.creditText, 'Google Maps · ChargePartner')
+  assert.equal(alongRoute.places[0].label, 'ChargePartner')
+  assert.deepEqual(alongRoute.places[0].viewport, [[-120.21, 38.49], [-120.19, 38.51]])
   assert.equal(alongRoute.places[0].detour.durationSeconds, 180)
   assert.equal(alongRoute.places[0].detour.localizedDistance, '1.2 mi')
+  assert.equal(alongRoute.places[1].detour, null)
   assert.equal(alongRoute.featureCollection.features[0].properties.detourDurationSeconds, 180)
+  assert.equal(
+    alongRoute.featureCollection.features[0].properties.photosUrl,
+    'https://www.google.com/maps/place/?q=place_id:EhRDaElKY2hhcmdlcjErPTQ1Ng==&photos=1',
+  )
+  assert.equal('detourDurationSeconds' in alongRoute.featureCollection.features[1].properties, false)
 
   assert.throws(() => projectMapsPlaceView({ place: 'places/A', id: 'B' }), RangeError)
+  assert.throws(() => projectMapsPlaceView({
+    place: 'places/A',
+    googleMapsLinks: { placeUrl: 'https://user:pass@www.google.com/maps' },
+  }), RangeError)
   assert.throws(() => unwrapMapsMcpToolResult({ isError: true, content: [{ type: 'text', text: 'INVALID_ARGUMENT' }] }), /INVALID_ARGUMENT/)
 })
 
@@ -266,47 +316,91 @@ test('compute_routes, lookup_weather, resolve_names, and resolve_maps_urls enfor
   assert.doesNotMatch(JSON.stringify(walkRoutes.routeFeatureCollection), /transient-route-token/)
   assert.deepEqual(walkRoutes.lines[0], [[103.8545, 1.2868], [103.8558, 1.2898]])
 
-  const driveRoutes = projectComputeRoutesResponse({ routes: [{ distanceMeters: 1000, duration: '60s', encodedPolyline }] })
+  const driveRoutes = projectComputeRoutesResponse({
+    travelMode: 'ROUTE_TRAVEL_MODE_UNSPECIFIED',
+    routes: [{
+      distanceMeters: 1000,
+      duration: { seconds: 60, nanos: 500_000_000 },
+      viewport: { low: { latitude: 1.28, longitude: 103.85 }, high: { latitude: 1.29, longitude: 103.86 } },
+      legs: [{
+        distanceMeters: 1000,
+        duration: '60.5s',
+        startLocation: { latitude: 1.2868, longitude: 103.8545 },
+        endLocation: { latitude: 1.2898, longitude: 103.8558 },
+        steps: [{ distanceMeters: 400, staticDuration: '25s', encodedPolyline }],
+      }],
+    }],
+  })
+  assert.equal(driveRoutes.travelMode, 'DRIVE')
   assert.equal(driveRoutes.walkingBetaWarning, null)
+  assert.equal(driveRoutes.routes[0].durationSeconds, 60.5)
+  assert.deepEqual(driveRoutes.bounds, [[103.85, 1.28], [103.86, 1.29]])
+  assert.equal(driveRoutes.routes[0].legs[0].steps[0].coordinates.length, 2)
 
   const weather = projectLookupWeatherResponse({
     returnedLocation: { latLng: { latitude: 1.2898, longitude: 103.8558 }, placeId: 'ChIJweather1', address: 'Marina Bay' },
-    timeZone: 'Asia/Singapore',
+    timeZone: { id: 'Asia/Singapore' },
+    attribution: { title: 'Global Weather Hub', url: 'https://www.google.com/maps' },
     weather: { temperature: { degrees: 30 }, attribution: { title: 'Met Service', url: 'https://www.google.com/maps' } },
     airQuality: { hourlyResults: [], attribution: { title: 'AQ Network', url: 'https://www.google.com/maps' } },
   })
   assert.deepEqual(weather.point, [103.8558, 1.2898])
-  assert.equal(weather.creditText, 'Google Maps · Met Service · AQ Network')
+  assert.equal(weather.creditText, 'Google Maps · Global Weather Hub · Met Service · AQ Network')
   assert.equal(weather.feature.properties.timeZone, 'Asia/Singapore')
   assert.equal(weather.feature.properties.hasWeather, true)
   assert.equal(weather.feature.properties.hasAirQuality, true)
   assert.equal(weather.feature.properties.hasPollen, false)
 
+  const dailyLegacyWeather = projectLookupWeatherResponse({
+    returnedLocation: { address: 'Tokyo, Japan' },
+    maxTemperature: { degrees: 22 },
+    minTemperature: { degrees: 14 },
+    attribution: { title: 'JMA', url: 'https://www.google.com/maps' },
+  })
+  assert.equal(dailyLegacyWeather.creditText, 'Google Maps · JMA')
+
   const names = projectResolveNamesResponse({
     results: [
       { entity: { place: 'places/ChIJEiffel' }, confidence: 'HIGH' },
-      {},
+      { place: 'places/ChIJShouldNotFallbackWithoutEntity' },
+      '',
     ],
-    failedRequests: { '1': { code: 5, message: 'Place not found.' } },
-    saveToMapsUrl: 'https://www.google.com/maps/@?api=1&map_action=map',
+    failedRequests: {
+      '1': { code: 5, message: 'Place not found.' },
+      '2': { code: 5, message: 'Empty query result.' },
+    },
+    saveToMapsUrl: 'https://google.com/maps/@?api=1&map_action=map',
   })
   assert.deepEqual(names.resolvedIds, ['ChIJEiffel'])
   assert.equal(names.items[0].resourceName, 'places/ChIJEiffel')
   assert.equal(names.items[1].resolved, false)
+  assert.equal(names.items[1].id, null)
   assert.deepEqual(names.items[1].error, { code: 5, message: 'Place not found.' })
-  assert.equal(names.saveToMapsUrl, 'https://www.google.com/maps/@?api=1&map_action=map')
+  assert.equal(names.items[2].resolved, false)
+  assert.equal(names.saveToMapsUrl, 'https://google.com/maps/@?api=1&map_action=map')
 
   const urls = projectResolveMapsUrlsResponse({
     entities: [{ place: 'places/ChIJMerlion' }, {}],
     failedRequests: { '1': { code: 3, message: 'Failed to resolve Maps URL to a place.' } },
+    saveToMapsUrl: 'https://maps.google.co.jp/maps?q=Merlion',
   })
   assert.deepEqual(urls.resolvedIds, ['ChIJMerlion'])
   assert.equal(urls.items[1].error.code, 3)
+  assert.equal(urls.saveToMapsUrl, 'https://maps.google.co.jp/maps?q=Merlion')
 
-  assert.throws(() => projectResolveMapsUrlsResponse({
-    entities: [{ place: 'places/ChIJMerlion' }],
-    saveToMapsUrl: 'https://evil.example/list',
+  assert.throws(() => projectResolveNamesResponse({
+    results: [{}],
+    failedRequests: { '1': { code: 5, message: 'Out of bounds index.' } },
   }), RangeError)
+  assert.throws(() => projectResolveNamesResponse({
+    results: [{ entity: { place: 'places/ChIJEiffel' }, confidence: 'LOW' }],
+  }), RangeError)
+  for (const badHost of ['https://evil.example/list', 'https://google.evil.com/maps', 'https://maps.google.xyz/place']) {
+    assert.throws(() => projectResolveMapsUrlsResponse({
+      entities: [{ place: 'places/ChIJMerlion' }],
+      saveToMapsUrl: badHost,
+    }), RangeError)
+  }
 
   // Surface compliance: renderSvgView ('2d-svg') and directoryStyle ('offline-directory') succeed;
   // third-party tile views ('grabmaps', '2d', '2d-modern', '3d', '3d-modern') fail closed without Google basemap.
@@ -348,13 +442,16 @@ test('maps-mcp and routes stay within file, dependency, and effect-free runtime 
   assert.deepEqual(GOOGLE_MAPS_MCP_TOOLS, [
     'search_places', 'search_along_route', 'compute_routes', 'lookup_weather', 'resolve_names', 'resolve_maps_urls',
   ])
+  assert.deepEqual(GOOGLE_MAPS_CONFIDENCE_LEVELS, ['HIGH', 'MEDIUM', 'CONFIDENCE_UNSPECIFIED'])
   assert.equal(parseGoogleDurationSeconds('0s'), 0)
   assert.equal(parseGoogleDurationSeconds('18.5s'), 18.5)
+  assert.equal(parseGoogleDurationSeconds({ seconds: '12', nanos: 250_000_000 }), 12.25)
   assert.throws(() => parseGoogleDurationSeconds('-1s'), RangeError)
+  assert.throws(() => parseGoogleDurationSeconds({ seconds: -1, nanos: 0 }), RangeError)
   assert.equal(normalizeGooglePlaceResource('places/ChIJabc').id, 'ChIJabc')
   assert.throws(() => normalizeGoogleMapsAttribution({ title: 'Bad', url: 'http://insecure.example' }), RangeError)
 
-  for (const rel of ['../src/maps-mcp.mjs', '../src/routes.mjs']) {
+  for (const rel of ['../src/maps-mcp.mjs', '../src/maps-mcp-primitives.mjs', '../src/routes.mjs']) {
     const source = fs.readFileSync(new URL(rel, import.meta.url), 'utf8')
     assert(Buffer.byteLength(source) <= 30_000, `${rel} exceeds 30 kB`)
     assert(source.split('\n').length < 600, `${rel} exceeds 600 lines`)

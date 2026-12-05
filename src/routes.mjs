@@ -6,9 +6,11 @@ function decodeScaledPolyline(encoded, scale, strict, label) {
     let result = 0, shift = 0
     while (index < raw.length) {
       const byte = raw.charCodeAt(index++) - 63
-      if (strict && (byte < 0 || byte > 63 || shift > 25)) throw new RangeError(`Invalid ${label} component`)
+      if (strict && (byte < 0 || byte > 63 || shift > 30 || (shift === 30 && byte > 3))) {
+        throw new RangeError(`Invalid ${label} component`)
+      }
       result |= (byte & 31) << shift
-      if (byte < 32) return result & 1 ? ~(result >> 1) : result >> 1
+      if (byte < 32) return result & 1 ? ~(result >>> 1) : result >>> 1
       shift += 5
     }
     if (strict) throw new RangeError(`Incomplete ${label} coordinate`)

@@ -11,6 +11,8 @@ export type GoogleMapsMcpTool =
   | 'resolve_maps_urls'
 export declare const GOOGLE_MAPS_MCP_TOOLS: readonly GoogleMapsMcpTool[]
 export declare const GOOGLE_MAPS_LOCAL_VIEW_IDS: readonly ('2d-svg' | 'offline-directory')[]
+export type GoogleMapsConfidence = 'HIGH' | 'MEDIUM' | 'CONFIDENCE_UNSPECIFIED'
+export declare const GOOGLE_MAPS_CONFIDENCE_LEVELS: readonly GoogleMapsConfidence[]
 
 export type LngLatTuple = readonly [longitude: number, latitude: number]
 export type GeographicBounds = readonly [
@@ -21,6 +23,9 @@ export type MapsLatLng = Readonly<{ latitude: number; longitude: number }>
 export type MapsViewport = Readonly<{ low: MapsLatLng; high: MapsLatLng }>
 export type MapsCircleBias = Readonly<{
   circle: Readonly<{ center: MapsLatLng; radius_meters?: number }>
+}>
+export type MapsCircleBiasCamel = Readonly<{
+  circle: Readonly<{ center: MapsLatLng; radiusMeters?: number }>
 }>
 export type MapsWaypointSnake =
   | Readonly<{ lat_lng: MapsLatLng }>
@@ -53,6 +58,7 @@ export interface ProjectedMapsPlace {
   readonly resourceName: string
   readonly label: string
   readonly point: LngLatTuple | null
+  readonly viewport: GeographicBounds | null
   readonly links: GoogleMapsLinks
   readonly attribution: GoogleMapsAttribution
   readonly detour: Readonly<{
@@ -78,6 +84,19 @@ export interface ProjectedPlacesResponse {
   readonly hasEphemeralContentToken: boolean
 }
 
+export interface ProjectedMapsRouteStep {
+  readonly distanceMeters: number | null
+  readonly durationText: string | null
+  readonly durationSeconds: number | null
+  readonly coordinates: readonly LngLatTuple[]
+  readonly startPoint: LngLatTuple | null
+  readonly endPoint: LngLatTuple | null
+}
+
+export interface ProjectedMapsRouteLeg extends ProjectedMapsRouteStep {
+  readonly steps: readonly ProjectedMapsRouteStep[]
+}
+
 export interface ProjectedMapsRoute {
   readonly id: string
   readonly index: number
@@ -86,6 +105,7 @@ export interface ProjectedMapsRoute {
   readonly durationSeconds: number | null
   readonly coordinates: readonly LngLatTuple[]
   readonly bounds: GeographicBounds | null
+  readonly legs: readonly ProjectedMapsRouteLeg[]
   readonly attribution: GoogleMapsAttribution
   readonly hasEphemeralRetrievalToken: boolean
 }
@@ -125,7 +145,7 @@ export interface ProjectedResolutionResponse {
     resolved: boolean
     id: string | null
     resourceName: string | null
-    confidence?: string | null
+    confidence?: GoogleMapsConfidence | null
     error: Readonly<{ code: number; message: string }> | null
   }>[]
   readonly resolvedIds: readonly string[]
@@ -138,7 +158,16 @@ export declare function lngLatToMapsLatLng(point: LngLatTuple, options?: { allow
 export declare function mapsViewportToBounds(viewport: MapsViewport): GeographicBounds
 export declare function boundsToMapsViewport(bounds: GeographicBounds): MapsViewport
 export declare function pointsToMapsViewport(points: Iterable<LngLatTuple>): MapsViewport
-export declare function mapsCircleBiasFromPoint(point: LngLatTuple, radiusMeters?: number): MapsCircleBias
+export declare function mapsCircleBiasFromPoint(
+  point: LngLatTuple,
+  radiusMeters?: number,
+  options?: { casing?: 'snake' },
+): MapsCircleBias
+export declare function mapsCircleBiasFromPoint(
+  point: LngLatTuple,
+  radiusMeters: number | undefined,
+  options: { casing: 'camel' },
+): MapsCircleBiasCamel
 export declare function mapsWaypointFromInput(input: unknown, options?: { casing?: 'snake' }): MapsWaypointSnake
 export declare function mapsWaypointFromInput(input: unknown, options: { casing: 'camel' }): MapsWaypointCamel
 export declare function mapsDistanceMeters(from: unknown, to: unknown, radiusMeters?: number): number
@@ -153,7 +182,9 @@ export declare function assertGoogleMapsSurfacePolicy(
   viewId: string,
   options?: { allowGoogleBasemap?: boolean },
 ): string
-export declare function parseGoogleDurationSeconds(duration: string): number
+export declare function parseGoogleDurationSeconds(
+  duration: string | Readonly<{ seconds?: string | number; nanos?: number }>,
+): number
 export declare function unwrapMapsMcpToolResult(input: unknown): Record<string, unknown>
 export declare function projectMapsPlaceView(
   placeView: unknown,

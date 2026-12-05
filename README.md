@@ -97,9 +97,11 @@ for Google Maps Experience agent tools MCP payloads (`search_places`, `search_al
   (`1e5`) latitude-first encoded polylines separately from `decodePolyline6ToLngLatPairs` (`1e6`).
 - Tool projectors (`projectSearchPlacesResponse`, `projectSearchAlongRouteResponse`,
   `projectComputeRoutesResponse`, `projectLookupWeatherResponse`, `projectResolveNamesResponse`,
-  `projectResolveMapsUrlsResponse`) preserve exact `Google Maps` attribution, `places/{id}` IDs,
-  `googleMapsLinks.placeUrl`, verbatim `saveToMapsUrl`, and the `WALK` beta warning without persisting
-  ephemeral `contentToken` or `retrievalToken` values into GeoJSON features.
+  `projectResolveMapsUrlsResponse`) preserve exact `Google Maps` attribution (including top-level and
+  per-domain weather attributions), `places/{id}` IDs, all five `googleMapsLinks` URLs, optional route
+  `legs`/`steps`/`viewport`, verbatim `saveToMapsUrl` on Google Maps hosts, strict batch failure/confidence
+  checks, and the `WALK` beta warning without persisting ephemeral `contentToken` or `retrievalToken`
+  values into GeoJSON features.
 - `toMapsSvgScene`, `toMapsDirectoryPack` and `assertGoogleMapsSurfacePolicy` compose `renderSvgView` and
   `directoryStyle` inputs on local non-tile views (`2d-svg`, `offline-directory`) and reject non-Google
   third-party tile views unless the host explicitly authorizes a Google Maps basemap.
