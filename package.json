@@ -39,6 +39,10 @@
       "types": "./src/routes.d.mts",
       "import": "./src/routes.mjs"
     },
+    "./maps-mcp": {
+      "types": "./src/maps-mcp.d.mts",
+      "import": "./src/maps-mcp.mjs"
+    },
     "./views": {
       "types": "./src/views.d.mts",
       "import": "./src/views.mjs"
