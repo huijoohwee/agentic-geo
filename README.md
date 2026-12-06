@@ -105,3 +105,18 @@ for Google Maps Experience agent tools MCP payloads (`search_places`, `search_al
 - `toMapsSvgScene`, `toMapsDirectoryPack` and `assertGoogleMapsSurfacePolicy` compose `renderSvgView` and
   `directoryStyle` inputs on local non-tile views (`2d-svg`, `offline-directory`) and reject non-Google
   third-party tile views unless the host explicitly authorizes a Google Maps basemap.
+
+## Spatial boundaries and planning-area index
+
+`agentic-geo/boundaries` provides jurisdiction-neutral, zero-dependency polygon containment, bounds,
+area-weighted centroids and deterministic boundary indexing over GeoJSON `Polygon` and `MultiPolygon`
+features without DOM access or network requests:
+
+- `pointInPolygon([longitude, latitude], featureOrGeometry)` checks bounding-box prefilters, exterior
+  boundaries, interior hole exclusions and antimeridian-spanning rings.
+- `featureBounds(featureOrGeometry)` and `featureCentroid(featureOrGeometry)` return frozen
+  `[[west, south], [east, north]]` bounds and area-weighted `[longitude, latitude]` centroids.
+- `createBoundaryIndex(featureCollection, options?)` builds a frozen index exposing `{ count, groups, bounds, metadata, list({ group, query }?), describe(idOrName), lookupPoint([longitude, latitude]), nearest([longitude, latitude], { limit, maxMeters }?) }`, measuring centroid proximity with `sphericalDistanceMeters`.
+- `createSgPlanningAreaIndex(featureCollection?, options?)` indexes all 55 Urban Redevelopment Authority
+  Master Plan 2019 planning areas (`sg-planning-area:*`) with `SG_PLANNING_AREA_METADATA`, preserving the
+  Singapore Open Data Licence attribution and indicative-boundary caveat.

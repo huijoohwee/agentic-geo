@@ -46,6 +46,10 @@
       "types": "./src/maps-mcp.d.mts",
       "import": "./src/maps-mcp.mjs"
     },
+    "./boundaries": {
+      "types": "./src/boundaries.d.mts",
+      "import": "./src/boundaries.mjs"
+    },
     "./views": {
       "types": "./src/views.d.mts",
       "import": "./src/views.mjs"
