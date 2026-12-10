@@ -104,6 +104,14 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
     selectedLineIds:['walk/a'], onSelectEdge(){}})
   assert.equal(selectedRoute.children[0].attrs['aria-pressed'],'true')
   assert.equal(selectedRoute.children[1].attrs['aria-pressed'],'true')
+  let selectedLineIds = []
+  const renderRoute = () => renderSvgView(doc,{label:'Route selection',places:[],lines:[ring],lineIds:['walk/a'],
+    lineLabels:['Cafe walk'],selectedLineIds,onSelectEdge:id=>{selectedLineIds=[id]}})
+  const beforeRedraw = renderRoute()
+  beforeRedraw.children[1].events.click()
+  const afterRedraw = renderRoute()
+  assert.equal(afterRedraw.children[0].attrs['aria-pressed'],'true')
+  assert.equal(afterRedraw.children[1].attrs['aria-pressed'],'true')
 })
 
 test('local directory renderers share the protected Singapore data and palette roles', async () => {
