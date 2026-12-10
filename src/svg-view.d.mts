@@ -12,4 +12,5 @@ export function renderSvgView(doc: Document, options: {
   lines?: readonly Line[]; polygons?: readonly Polygon[]; layers?: readonly SvgMapLayer[]
   water?:string; pointFill?:string; pointOutline?:string; selectedFill?:string
   width?:number; height?:number; onSelect?:(id:string)=>void
+  lineIds?: readonly string[]; lineLabels?: readonly string[]; selectedLineIds?: readonly string[]; onSelectEdge?:(id:string)=>void
 }): SVGSVGElement
