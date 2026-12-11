@@ -66,18 +66,28 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   const doc={createElementNS(ns,tag) { return {tag,children:[],attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},
     append(...children){this.children.push(...children)},addEventListener(k,fn){this.events[k]=fn}} }}
   let picked
+  const selectedEdges=[]
   const ring=[[179,0],[-179,0],[179,1],[179,0]]
-  const svg=renderSvgView(doc,{label:'Places', polygons:[[ring,ring]], lines:[ring],
-    places:[{label:'A',id:'a',point:[180,0]}, {label:'Home',id:'home',point:[179,1],selectable:false}],onSelect:id=>{picked=id}})
+  const svg=renderSvgView(doc,{label:'Places', polygons:[[ring,ring]], lines:[ring], lineIds:['walk/a'], lineLabels:['Cafe walk'],
+    places:[{label:'A',id:'a',point:[180,0]}, {label:'Home',id:'home',point:[179,1],selectable:false}],
+    onSelect:id=>{picked=id}, onSelectEdge:id=>selectedEdges.push(id)})
   assert.equal(svg.children[0].attrs['fill-rule'],'evenodd')
   assert.equal(svg.children[0].attrs.d.split(' Z').length,3)
   assert.equal(svg.children[1].tag,'polyline')
-  const [,target,mark] = svg.children[2].children
+  const edgeTarget = svg.children[2]
+  assert.equal(edgeTarget.attrs['data-selection-target'],'geo.edge.3b-2p-30-2z-1b-2p')
+  assert.equal(edgeTarget.attrs['aria-label'],'Select Cafe walk')
+  edgeTarget.events.keydown({key:'Enter',preventDefault(){}})
+  assert.deepEqual(selectedEdges,['walk/a'])
+  assert.equal(svg.children[1].attrs['aria-pressed'],'true')
+  assert.equal(edgeTarget.attrs['aria-pressed'],'true')
+  const [,target,mark] = svg.children[3].children
+  assert.equal(svg.children[3].attrs['data-selection-target'],'geo.poi.2p')
   assert.deepEqual([target.tag,target.attrs.x,target.attrs.y,target.attrs.width,target.attrs.height],
     ['rect','-22','-22','44','44'])
   assert.equal(mark.attrs.r,'6')
-  assert.ok(!svg.children[3].children.some(child=>child.tag==='rect'))
-  svg.children[2].events.keydown({key:'Enter',preventDefault(){}})
+  assert.ok(!svg.children[4].children.some(child=>child.tag==='rect'))
+  svg.children[3].events.keydown({key:'Enter',preventDefault(){}})
   assert.equal(picked,'a')
   const layer = svgGeometry({type:'Polygon',coordinates:[[[103.80,1.2],[103.9,1.2],[103.9,1.4],[103.80,1.2]]]})
   const local = renderSvgView(doc,{label:'Local directory', places:[{id:'a',label:'A',point:[103.85,1.29]}],
@@ -90,6 +100,18 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
     places:[{id:'a',label:'A',point:[103.85,1.29],selected:true}]})
   assert.equal(scene.children[0].attrs['aria-pressed'],'true')
   assert.equal(scene.children[0].children.at(-1).attrs.fill,'gold')
+  const selectedRoute = renderSvgView(doc,{label:'Selected route', places:[], lines:[ring], lineIds:['walk/a'],
+    selectedLineIds:['walk/a'], onSelectEdge(){}})
+  assert.equal(selectedRoute.children[0].attrs['aria-pressed'],'true')
+  assert.equal(selectedRoute.children[1].attrs['aria-pressed'],'true')
+  let selectedLineIds = []
+  const renderRoute = () => renderSvgView(doc,{label:'Route selection',places:[],lines:[ring],lineIds:['walk/a'],
+    lineLabels:['Cafe walk'],selectedLineIds,onSelectEdge:id=>{selectedLineIds=[id]}})
+  const beforeRedraw = renderRoute()
+  beforeRedraw.children[1].events.click()
+  const afterRedraw = renderRoute()
+  assert.equal(afterRedraw.children[0].attrs['aria-pressed'],'true')
+  assert.equal(afterRedraw.children[1].attrs['aria-pressed'],'true')
 })
 
 test('local directory renderers share the protected Singapore data and palette roles', async () => {

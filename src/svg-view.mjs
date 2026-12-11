@@ -45,12 +45,22 @@ export function svgGeometry(input) {
   return {places,lines,polygons}
 }
 
+function targetToken(value, fallback) {
+  const text = String(value ?? '')
+  return text ? Array.from(text, character => character.codePointAt(0).toString(36)).join('-') : String(fallback)
+}
+
 /** A standalone, network-free SVG. Features remain caller-owned; geometry is interpreted as WGS84. */
 export function renderSvgView(doc, {
   label, places, lines = [], polygons = [], layers = [], water, pointFill, pointOutline, selectedFill,
-  width = 640, height = 360, onSelect,
+  width = 640, height = 360, lineIds = [], lineLabels = [], selectedLineIds = [], onSelect, onSelectEdge,
 }) {
   if (![width,height].every(value=>Number.isFinite(value) && value > 0)) throw new RangeError('Invalid viewport dimensions')
+  if (!Array.isArray(selectedLineIds) || selectedLineIds.some(id => typeof id !== 'string')) {
+    throw new TypeError('Selected map line ids must be an array of strings')
+  }
+  const selectedEdges = new Set(selectedLineIds.map(id => id.trim()).filter(Boolean))
+  const edgeTargets = new Map()
   const ns = 'http://www.w3.org/2000/svg'
   const node = (tag, attrs) => {
     const element = doc.createElementNS(ns,tag)
@@ -78,11 +88,55 @@ export function renderSvgView(doc, {
       const d = polygon.map(ring=>ring.map((point,index)=>(index?'L':'M')+xy(point, global).join(' ')).join(' ')+' Z').join(' ')
       svg.append(node('path',{d,'fill-rule':'evenodd',class:'agentic-geo-area',...paint}))
     }
-    for (const line of layer.lines ?? []) svg.append(node('polyline',{
-      points:line.map(point=>xy(point).join(',')).join(' '),class:'agentic-geo-line',...paint,fill:'none',
-    }))
+    for (const [index,line] of (layer.lines ?? []).entries()) {
+      const points = line.map(point=>xy(point).join(',')).join(' ')
+      const route = node('polyline',{points,class:'agentic-geo-line',...paint,fill:'none'})
+      svg.append(route)
+      if (layer === shapes[0] && onSelectEdge) {
+        const id = String(lineIds[index] ?? 'route-' + (index + 1))
+        const edgeLabel = String(lineLabels[index] ?? 'Route ' + (index + 1))
+        route.setAttribute('aria-pressed', String(selectedEdges.has(id)))
+        const syncSelected = () => {
+          const selected = selectedEdges.has(id)
+          route.setAttribute('aria-pressed', String(selected))
+          target.setAttribute('aria-pressed', String(selected))
+        }
+        const target = node('polyline',{
+          points,class:'agentic-geo-edge-hit',fill:'none',stroke:'transparent','stroke-width':24,
+          'pointer-events':'stroke','data-selection-target':'geo.edge.' + targetToken(id,index + 1),
+          role:'button',tabindex:0,'aria-label':'Select ' + edgeLabel,'aria-pressed':String(selectedEdges.has(id)),
+        })
+        edgeTargets.set(id, { route, target })
+        const select = () => {
+          selectedEdges.clear()
+          selectedEdges.add(id)
+          for (const entry of edgeTargets.values()) {
+            entry.route.setAttribute('aria-pressed', 'false')
+            entry.target.setAttribute('aria-pressed', 'false')
+          }
+          syncSelected()
+          onSelectEdge(id)
+        }
+        target.addEventListener('click', select)
+        target.addEventListener('keydown',event=>{
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault(); select()
+        })
+        const syncPreview = () => {
+          const active = target.matches(':hover, :focus')
+          route.toggleAttribute('data-agentic-preview', active)
+          target.toggleAttribute('data-agentic-preview', active)
+        }
+        target.addEventListener('pointerenter',syncPreview)
+        target.addEventListener('pointerleave',syncPreview)
+        target.addEventListener('focusin',syncPreview)
+        target.addEventListener('focusout',syncPreview)
+        syncSelected()
+        svg.append(target)
+      }
+    }
   }
-  for (const place of places) {
+  for (const [index,place] of places.entries()) {
     const [x,y] = xy(place.point)
     const point = node('g',{transform:'translate('+x+' '+y+')','aria-label':place.label,'data-place-id':place.id})
     const title = node('title',{}); title.textContent = place.label
@@ -103,6 +157,12 @@ export function renderSvgView(doc, {
     }
     if (selectable) {
       point.setAttribute('tabindex','0'); point.setAttribute('role','button')
+      point.setAttribute('data-selection-target','geo.poi.' + targetToken(place.id,index + 1))
+      const syncPreview = () => point.toggleAttribute('data-agentic-preview',point.matches(':hover, :focus-within'))
+      point.addEventListener('pointerenter',syncPreview)
+      point.addEventListener('pointerleave',syncPreview)
+      point.addEventListener('focusin',syncPreview)
+      point.addEventListener('focusout',syncPreview)
       point.addEventListener('click',()=>onSelect(place.id))
       point.addEventListener('keydown', event=>{
         if (event.key !== 'Enter' && event.key !== ' ') return
