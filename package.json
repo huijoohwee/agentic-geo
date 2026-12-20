@@ -17,6 +17,7 @@
     "lane": "agentic-os start",
     "land": "agentic-os land",
     "release:common": "agentic-os release-common",
+    "end": "agentic-os release-common complete-adlc --apply",
     "check": "node --test test/*.test.mjs && npm --prefix node_modules/agentic-os run evals",
     "test": "node --test test/*.test.mjs",
     "successor": "agentic-os successor",
