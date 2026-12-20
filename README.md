@@ -120,3 +120,18 @@ features without DOM access or network requests:
 - `createSgPlanningAreaIndex(featureCollection?, options?)` indexes all 55 Urban Redevelopment Authority
   Master Plan 2019 planning areas (`sg-planning-area:*`) with `SG_PLANNING_AREA_METADATA`, preserving the
   Singapore Open Data Licence attribution and indicative-boundary caveat.
+
+## Offline transit reach
+
+Use `indexTransit(network)` from `agentic-geo/transit` with WGS84 stops and service patterns.
+`nearby([longitude, latitude])` returns access candidates ordered by direct distance.
+`reach({origin,minutes,departure},places)` returns reachable stops, the remaining walking radius per stop
+and the fastest eligible itinerary for each place. Times are seconds, distances are metres and the origin is a stop ID.
+
+- A `model` treats each pair in a pattern as bidirectional. The shortest path retains the incoming line so
+  a through ride can beat an earlier arrival with a change. Assumptions are exported in `transitAssumptions`.
+- A `schedule` uses directed runs on one selected service day. Departure is measured from local midnight.
+  The scan observes pickup, drop-off, continued rides, wait time and same-stop transfers. Supply any
+  after-midnight calls on that same service day.
+- The last leg is a straight-line approximation capped at 1,500 m. Water, crossings, physical access,
+  wheelchair routing, fares and live disruptions remain outside the result. Label estimates explicitly.
