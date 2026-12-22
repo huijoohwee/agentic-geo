@@ -76,6 +76,10 @@
     "./malaysia-administrative": {
       "types": "./src/malaysia-administrative.d.mts",
       "import": "./src/malaysia-administrative.mjs"
+    },
+    "./directory-boundaries": {
+      "types": "./src/directory-boundaries.d.mts",
+      "import": "./src/directory-boundaries.mjs"
     }
   },
   "files": [

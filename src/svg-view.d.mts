@@ -14,3 +14,6 @@ export function renderSvgView(doc: Document, options: {
   width?:number; height?:number; onSelect?:(id:string)=>void
   lineIds?: readonly string[]; lineLabels?: readonly string[]; selectedLineIds?: readonly string[]; onSelectEdge?:(id:string)=>void
 }): SVGSVGElement
+
+export function svgGeographicPoint(svg: SVGSVGElement, clientX: number, clientY: number): [number,number] | null;
+export function setSvgBoundaryHighlight(svg: SVGSVGElement, feature: object | null, paint: Record<string,string | number>): void;

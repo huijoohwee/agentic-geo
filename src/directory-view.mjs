@@ -7,6 +7,12 @@ export function boundaryLineStyle(palette, kind = 'area') {
   throw new RangeError('Unknown boundary kind: ' + kind)
 }
 
+// Highlight paint shared by the WebGL and SVG directory renderers.
+export function boundaryHighlightStyle(palette) {
+  const color = palette.highlight ?? palette.route ?? palette.label
+  return {type:'fill', paint:{'fill-color':color, 'fill-opacity':0.3, 'fill-outline-color':color}}
+}
+
 /** A local data pack supplies inline WGS84 land and region polygons, labels and optional region groups. */
 export function directoryStyle({ land, areas, route, labelProperty = 'name', groupProperty, groupFills = {} }, palette) {
   if (!land || !areas || typeof land !== 'object' || typeof areas !== 'object')

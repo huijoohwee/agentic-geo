@@ -40,3 +40,13 @@ runtime package.
 The pack makes no external requests. It has no official endorsement and is
 unsuitable for surveying, legal or cadastral decisions. Administrative coverage
 follows the referenced snapshot and can change over time.
+
+## Interactive directory boundaries
+
+The `agentic-geo/directory-boundaries` picker uses the local land, state and
+district polygons for hit testing and highlighting. Singapore uses its planning
+regions at level 1 and planning areas at level 2. Malaysia uses states and
+territories at level 1 and districts at level 2. District packs load on demand.
+The directory chooses the level by zoom and can select a named boundary directly.
+The shared directory style and SVG projection support the same highlight in
+both renderers. These indicative geometries retain the source limitations above.

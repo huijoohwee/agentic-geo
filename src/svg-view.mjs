@@ -1,5 +1,7 @@
 import { geographicBounds, normalizeRegionalPoiLongitude } from './core.mjs'
 
+const projections = new WeakMap()
+
 /** Fit geographic points into percentage coordinates, preserving geographic aspect and wrapped longitude. */
 export function projectGeographicPoints(points, aspect = 1) {
   if (!Number.isFinite(aspect) || aspect <= 0) throw new RangeError('Expected a positive viewport aspect ratio')
@@ -15,10 +17,14 @@ function makeProjection(points, aspect, minimumSpan = 0, global = false) {
   const horizontal = Math.max(minimumSpan, east-west)*cosine
   const vertical = Math.max(minimumSpan, north-south)
   const scale = Math.min(horizontal ? 84*aspect/horizontal : Infinity, vertical ? 76/vertical : Infinity)
-  return ([longitude,latitude], continuous = false) => Number.isFinite(scale) ? {
+  const project = ([longitude,latitude], continuous = false) => Number.isFinite(scale) ? {
     x: 50 + (continuous ? longitude-center : normalizeRegionalPoiLongitude(longitude-center))*cosine*scale/aspect,
     y: 50 + (middle-latitude)*scale,
   } : {x:50,y:50}
+  project.inverse = ({x,y}) => Number.isFinite(scale) && cosine
+    ? [normalizeRegionalPoiLongitude(center+(x-50)*aspect/(cosine*scale)), Math.max(-90,Math.min(90,middle-(y-50)/scale))]
+    : [center,middle]
+  return project
 }
 
 /** Flatten supported GeoJSON geometries for the shared renderer. Extra axes are ignored. */
@@ -76,6 +82,7 @@ export function renderSvgView(doc, {
   const hasBackground = layers.some(layer => layer.fit === false)
   const global = !extent.length && context.some(([x]) => x <= -179.99) && context.some(([x]) => x >= 179.99)
   const project = makeProjection(context, width/height, hasBackground ? 0.015 : 0, global)
+  projections.set(svg, {project, width, height, global});
   const xy = (coord, continuous = false) => {
     const {x,y} = project(coord,continuous)
     return [x*width/100,y*height/100]
@@ -173,4 +180,38 @@ export function renderSvgView(doc, {
     svg.append(point)
   }
   return svg
+}
+
+/** Convert client coordinates through the rendered SVG's current viewBox and projection. */
+export function svgGeographicPoint(svg, clientX, clientY) {
+  const projection = projections.get(svg), matrix = svg.getScreenCTM();
+  if (!projection || !matrix) return null;
+  const point = svg.createSVGPoint();
+  point.x = clientX; point.y = clientY;
+  const local = point.matrixTransform(matrix.inverse());
+  return projection.project.inverse({x:local.x*100/projection.width, y:local.y*100/projection.height});
+}
+
+/** Update the non-interactive highlight without rebuilding map labels or hit targets. */
+export function setSvgBoundaryHighlight(svg, feature, paint) {
+  const projection = projections.get(svg);
+  if (!projection) return;
+  projection.highlight?.remove();
+  projection.highlight = null;
+  if (!feature) return;
+  const {project, width, height, global} = projection;
+  const paths = svgGeometry(feature.geometry ?? feature).polygons;
+  const point = coord => {
+    const {x,y} = project(coord, global);
+    return [x*width/100,y*height/100].join(' ');
+  };
+  const d = paths.flatMap(polygon => polygon.map(ring =>
+    ring.map((coord, i) => (i ? 'L' : 'M') + point(coord)).join(' ') + ' Z')).join(' ');
+  const path = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
+  for (const [key,value] of Object.entries({d, 'fill-rule':'evenodd', fill:paint['fill-color'],
+    'fill-opacity':paint['fill-opacity'], stroke:paint['fill-outline-color'], 'stroke-width':1.5,
+    'vector-effect':'non-scaling-stroke', 'pointer-events':'none', class:'agentic-geo-boundary-highlight', 'aria-hidden':'true'}))
+    path.setAttribute(key, String(value));
+  svg.insertBefore(path, svg.querySelector('g[data-place-id]'));
+  projection.highlight = path;
 }
