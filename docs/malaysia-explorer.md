@@ -1,16 +1,12 @@
 # Malaysia offline exploration
 
-`data/my/explorer.json` contains native, manually curated map focus points for
-Malaysia's states and federal territories and a selection of district locations.
-Coordinates are approximate navigation anchors. District coverage is partial,
-and the points do not define administrative boundaries or establish jurisdiction.
+`data/my/explorer.json` provides approximate navigation anchors for the 16
+states and federal territories and 160 administrative district entries in the
+DOSM reference hierarchy. Federal territories and Perlis appear as a single
+entry. District names use common local spellings where the reference differs.
 
-The country, state and district hierarchy in the Department of Statistics Malaysia
-[geodata catalogue](https://github.com/dosm-malaysia/data-open/tree/main/datasets/geodata)
-informed the organization and was used to check the anchors during authoring.
-The explorer ships no DOSM geometry or records and makes no requests to DOSM.
-The separately bundled coastline retains its existing Natural Earth provenance.
-
-The bundled Malaysia outline is an original schematic. It omits detailed
-coastlines and administrative boundaries and must not be used for jurisdiction
-or parcel decisions.
+The anchors were manually curated and checked against the Department of
+Statistics Malaysia [geodata catalogue](https://github.com/dosm-malaysia/data-open/tree/main/datasets/geodata).
+They are navigation points and do not establish jurisdiction. Administrative
+geometry is maintained separately by the Malaysia administrative map owner.
+The explorer makes no requests to DOSM.
