@@ -70,7 +70,8 @@
     "./data/sg/land.json": "./data/land/singapore.json",
     "./data/world/land.json": "./data/land/world.json",
     "./data/sg/planning-areas.geojson": "./data/sg/planning-areas/planning-areas.geojson",
-    "./data/sg/manifest.json": "./data/sg/planning-areas/manifest.json"
+    "./data/sg/manifest.json": "./data/sg/planning-areas/manifest.json",
+    "./data/my/land.json": "./data/land/malaysia.json"
   },
   "files": [
     "src",
