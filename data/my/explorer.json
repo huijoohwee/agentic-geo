@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "states": [
+    {
+      "name": "Johor",
+      "center": [
+        103.1,
+        2.05
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Johor Bahru",
+          "point": [
+            103.75,
+            1.48
+          ]
+        },
+        {
+          "name": "Batu Pahat",
+          "point": [
+            102.93,
+            1.85
+          ]
+        },
+        {
+          "name": "Muar",
+          "point": [
+            102.57,
+            2.05
+          ]
+        },
+        {
+          "name": "Kluang",
+          "point": [
+            103.32,
+            2.04
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kedah",
+      "center": [
+        100.55,
+        5.8
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kota Setar",
+          "point": [
+            100.37,
+            6.12
+          ]
+        },
+        {
+          "name": "Kuala Muda",
+          "point": [
+            100.5,
+            5.65
+          ]
+        },
+        {
+          "name": "Langkawi",
+          "point": [
+            99.8,
+            6.32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kelantan",
+      "center": [
+        102.15,
+        5.4
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kota Bharu",
+          "point": [
+            102.25,
+            6.13
+          ]
+        },
+        {
+          "name": "Pasir Mas",
+          "point": [
+            102.14,
+            6.05
+          ]
+        },
+        {
+          "name": "Gua Musang",
+          "point": [
+            101.97,
+            4.88
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Melaka",
+      "center": [
+        102.3,
+        2.3
+      ],
+      "zoom": 8,
+      "districts": [
+        {
+          "name": "Melaka Tengah",
+          "point": [
+            102.25,
+            2.2
+          ]
+        },
+        {
+          "name": "Alor Gajah",
+          "point": [
+            102.21,
+            2.39
+          ]
+        },
+        {
+          "name": "Jasin",
+          "point": [
+            102.43,
+            2.31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Negeri Sembilan",
+      "center": [
+        102.1,
+        2.8
+      ],
+      "zoom": 8,
+      "districts": [
+        {
+          "name": "Seremban",
+          "point": [
+            101.94,
+            2.73
+          ]
+        },
+        {
+          "name": "Port Dickson",
+          "point": [
+            101.88,
+            2.52
+          ]
+        },
+        {
+          "name": "Kuala Pilah",
+          "point": [
+            102.25,
+            2.74
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pahang",
+      "center": [
+        102.5,
+        3.7
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kuantan",
+          "point": [
+            103.33,
+            3.81
+          ]
+        },
+        {
+          "name": "Temerloh",
+          "point": [
+            102.36,
+            3.45
+          ]
+        },
+        {
+          "name": "Bentong",
+          "point": [
+            101.91,
+            3.52
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pulau Pinang",
+      "center": [
+        100.38,
+        5.4
+      ],
+      "zoom": 9,
+      "districts": [
+        {
+          "name": "Timur Laut",
+          "point": [
+            100.33,
+            5.42
+          ]
+        },
+        {
+          "name": "Barat Daya",
+          "point": [
+            100.24,
+            5.29
+          ]
+        },
+        {
+          "name": "Seberang Perai Tengah",
+          "point": [
+            100.47,
+            5.37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perak",
+      "center": [
+        101,
+        4.7
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kinta",
+          "point": [
+            101.1,
+            4.6
+          ]
+        },
+        {
+          "name": "Manjung",
+          "point": [
+            100.69,
+            4.21
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perlis",
+      "center": [
+        100.2,
+        6.45
+      ],
+      "zoom": 9,
+      "districts": []
+    },
+    {
+      "name": "Sabah",
+      "center": [
+        117,
+        5.5
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kota Kinabalu",
+          "point": [
+            116.07,
+            5.98
+          ]
+        },
+        {
+          "name": "Sandakan",
+          "point": [
+            118.08,
+            5.84
+          ]
+        },
+        {
+          "name": "Tawau",
+          "point": [
+            117.89,
+            4.25
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sarawak",
+      "center": [
+        112.5,
+        2.8
+      ],
+      "zoom": 6,
+      "districts": [
+        {
+          "name": "Kuching",
+          "point": [
+            110.34,
+            1.55
+          ]
+        },
+        {
+          "name": "Sibu",
+          "point": [
+            111.82,
+            2.29
+          ]
+        },
+        {
+          "name": "Miri",
+          "point": [
+            113.99,
+            4.4
+          ]
+        },
+        {
+          "name": "Bintulu",
+          "point": [
+            113.04,
+            3.17
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selangor",
+      "center": [
+        101.5,
+        3.3
+      ],
+      "zoom": 8,
+      "districts": [
+        {
+          "name": "Petaling",
+          "point": [
+            101.59,
+            3.11
+          ]
+        },
+        {
+          "name": "Klang",
+          "point": [
+            101.45,
+            3.04
+          ]
+        },
+        {
+          "name": "Hulu Langat",
+          "point": [
+            101.79,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terengganu",
+      "center": [
+        103.1,
+        4.9
+      ],
+      "zoom": 7,
+      "districts": [
+        {
+          "name": "Kuala Terengganu",
+          "point": [
+            103.14,
+            5.33
+          ]
+        },
+        {
+          "name": "Kemaman",
+          "point": [
+            103.42,
+            4.23
+          ]
+        },
+        {
+          "name": "Dungun",
+          "point": [
+            103.42,
+            4.77
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kuala Lumpur",
+      "center": [
+        101.7,
+        3.15
+      ],
+      "zoom": 11,
+      "districts": []
+    },
+    {
+      "name": "Labuan",
+      "center": [
+        115.25,
+        5.3
+      ],
+      "zoom": 10,
+      "districts": []
+    },
+    {
+      "name": "Putrajaya",
+      "center": [
+        101.7,
+        2.94
+      ],
+      "zoom": 11,
+      "districts": []
+    }
+  ]
+}
