@@ -72,7 +72,11 @@
     "./data/sg/planning-areas.geojson": "./data/sg/planning-areas/planning-areas.geojson",
     "./data/sg/manifest.json": "./data/sg/planning-areas/manifest.json",
     "./data/my/land.json": "./data/land/malaysia.json",
-    "./data/my/explorer.json": "./data/my/explorer.json"
+    "./data/my/explorer.json": "./data/my/explorer.json",
+    "./malaysia-administrative": {
+      "types": "./src/malaysia-administrative.d.mts",
+      "import": "./src/malaysia-administrative.mjs"
+    }
   },
   "files": [
     "src",
