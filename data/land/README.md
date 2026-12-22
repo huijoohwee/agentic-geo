@@ -4,7 +4,7 @@ Singapore land is the Natural Earth 1:10m country with ISO numeric ID 702. World
 
 Map consumers load the Singapore land pack and the 55 planning areas together, then pass the same pack and Design System palette to `directoryStyle` or `directorySvgLayers`. For worldwide scenes, the world pack contains land and an empty district collection. All three data files are optional package exports. Singapore planning-area credit and licence accompany the boundaries in [the source manifest](../sg/planning-areas/manifest.json).
 
-Malaysia land is an original, native schematic drawn for offline navigation.
-It generalizes the peninsula and East Malaysia and includes a few island shapes.
-It is not an authoritative coastline or administrative boundary. Its source is
-the checked-in malaysia.json itself and it requires no external data fetch.
+Malaysia land is derived from the checked-in adapted state polygons. Its
+coastline shares the same source as the administrative display linework.
+Attribution, limitations and the local rebuild command are in
+[Malaysia administrative geography](../../docs/malaysia-administrative.md).

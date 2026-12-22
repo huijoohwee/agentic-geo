@@ -1,10 +1,17 @@
 # Malaysia administrative geography
 
 The local map pack contains a country outline in `data/land/malaysia.json`,
-state and territory boundaries in `data/my/administrative/states.json`, and
+shared state borders in `data/my/boundaries/states.json` and one internal
+district line pack per state in `data/my/boundaries/districts`.
+State and territory boundaries for navigation are in `data/my/administrative/states.json`, and
 one district collection per state or territory. The public
 `agentic-geo/malaysia-administrative` API loads district collections on demand.
-The explorer's manually curated navigation points are checked against the
+Use the country outline for land and coastline, then draw the state and district
+line packs once each. The line packs omit borders already drawn at a higher
+level. The public API exposes `loadMalaysiaStateBoundary` and
+`loadMalaysiaDistrictBoundary` for these display lines. Original polygon packs
+remain available for navigation and bounds. The explorer's manually curated
+navigation points are checked against the
 corresponding local boundaries.
 
 ## Reference and attribution
@@ -19,6 +26,16 @@ The authoring process repaired invalid polygon parts, generalized boundaries
 and rounded coordinates to 0.001 degrees. Country tolerance was 0.004 degrees
 and state and district tolerance was 0.002 degrees. The resulting geometry
 may differ from the source at fine scales and where source levels disagree.
+
+## Rebuilding display geometry
+
+Run `uv run --with shapely==2.1.2 python scripts/build-malaysia-boundaries.py`
+from the repository root. The generator uses only the checked-in adapted
+polygons. It partitions overlapping faces, assigns gaps within the extent,
+and removes previously drawn linework at each level. The country coastline is
+derived from the state polygons. Output coordinates are snapped to a
+0.0000001-degree grid. Shapely is a build-time tool and is absent from the
+runtime package.
 
 The pack makes no external requests. It has no official endorsement and is
 unsuitable for surveying, legal or cadastral decisions. Administrative coverage
