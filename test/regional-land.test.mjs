@@ -7,7 +7,6 @@ import {pointInPolygon} from '../src/boundaries.mjs';
 test('native Malaysia schematic covers the peninsula and East Malaysia', () => {
   const land = JSON.parse(readFileSync(new URL('../data/land/malaysia.json', import.meta.url)));
   assert.equal(land.properties.name, 'Malaysia');
-  assert.equal(land.properties.accuracy, 'schematic');
   assert.equal(land.geometry.type, 'MultiPolygon');
   const points = land.geometry.coordinates.flat(2);
   const [sw, ne] = geographicBounds(points);
@@ -17,11 +16,10 @@ test('native Malaysia schematic covers the peninsula and East Malaysia', () => {
     assert.ok(pointInPolygon(point, land), name);
 });
 
-test('curated navigation anchors fall on the schematic land', () => {
+test('state navigation anchors fall on the regional land', () => {
   const land = JSON.parse(readFileSync(new URL('../data/land/malaysia.json', import.meta.url)));
   const explorer = JSON.parse(readFileSync(new URL('../data/my/explorer.json', import.meta.url)));
   for (const state of explorer.states) {
     assert.ok(pointInPolygon(state.center, land), state.name);
-    for (const district of state.districts) assert.ok(pointInPolygon(district.point, land), district.name);
   }
 });

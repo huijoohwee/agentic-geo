@@ -3,418 +3,275 @@
   "states": [
     {
       "name": "Johor",
-      "center": [
-        103.1,
-        2.05
-      ],
+      "center": [103.1, 2.05],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Johor Bahru",
-          "point": [
-            103.75,
-            1.48
-          ]
-        },
-        {
-          "name": "Batu Pahat",
-          "point": [
-            102.93,
-            1.85
-          ]
-        },
-        {
-          "name": "Muar",
-          "point": [
-            102.57,
-            2.05
-          ]
-        },
-        {
-          "name": "Kluang",
-          "point": [
-            103.32,
-            2.04
-          ]
-        }
+        {"name": "Batu Pahat", "point": [102.93, 1.85]},
+        {"name": "Johor Bahru", "point": [103.75, 1.48]},
+        {"name": "Kluang", "point": [103.32, 2.04]},
+        {"name": "Kota Tinggi", "point": [103.9, 1.73]},
+        {"name": "Kulai", "point": [103.6, 1.66]},
+        {"name": "Mersing", "point": [103.84, 2.43]},
+        {"name": "Muar", "point": [102.57, 2.05]},
+        {"name": "Pontian", "point": [103.39, 1.49]},
+        {"name": "Segamat", "point": [102.82, 2.51]},
+        {"name": "Tangkak", "point": [102.55, 2.27]}
       ]
     },
     {
       "name": "Kedah",
-      "center": [
-        100.55,
-        5.8
-      ],
+      "center": [100.55, 5.8],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kota Setar",
-          "point": [
-            100.37,
-            6.12
-          ]
-        },
-        {
-          "name": "Kuala Muda",
-          "point": [
-            100.5,
-            5.65
-          ]
-        },
-        {
-          "name": "Langkawi",
-          "point": [
-            99.8,
-            6.32
-          ]
-        }
+        {"name": "Baling", "point": [100.91, 5.68]},
+        {"name": "Bandar Baharu", "point": [100.58, 5.13]},
+        {"name": "Kota Setar", "point": [100.37, 6.12]},
+        {"name": "Kubang Pasu", "point": [100.42, 6.27]},
+        {"name": "Kulim", "point": [100.56, 5.37]},
+        {"name": "Kuala Muda", "point": [100.5, 5.65]},
+        {"name": "Langkawi", "point": [99.85, 6.33]},
+        {"name": "Padang Terap", "point": [100.61, 6.25]},
+        {"name": "Pendang", "point": [100.47, 5.99]},
+        {"name": "Pokok Sena", "point": [100.49, 6.18]},
+        {"name": "Sik", "point": [100.74, 5.82]},
+        {"name": "Yan", "point": [100.37, 5.8]}
       ]
     },
     {
       "name": "Kelantan",
-      "center": [
-        102.15,
-        5.4
-      ],
+      "center": [102.15, 5.4],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kota Bharu",
-          "point": [
-            102.25,
-            6.13
-          ]
-        },
-        {
-          "name": "Pasir Mas",
-          "point": [
-            102.14,
-            6.05
-          ]
-        },
-        {
-          "name": "Gua Musang",
-          "point": [
-            101.97,
-            4.88
-          ]
-        }
+        {"name": "Bachok", "point": [102.36, 6.04]},
+        {"name": "Gua Musang", "point": [101.97, 4.88]},
+        {"name": "Jeli", "point": [101.85, 5.7]},
+        {"name": "Kecil Lojing", "point": [101.42, 4.64]},
+        {"name": "Kota Bharu", "point": [102.25, 6.13]},
+        {"name": "Kuala Krai", "point": [102.2, 5.53]},
+        {"name": "Machang", "point": [102.22, 5.76]},
+        {"name": "Pasir Mas", "point": [102.14, 6.05]},
+        {"name": "Pasir Puteh", "point": [102.4, 5.83]},
+        {"name": "Tanah Merah", "point": [102.15, 5.81]},
+        {"name": "Tumpat", "point": [102.17, 6.19]}
       ]
     },
     {
       "name": "Melaka",
-      "center": [
-        102.3,
-        2.3
-      ],
+      "center": [102.3, 2.3],
       "zoom": 8,
       "districts": [
-        {
-          "name": "Melaka Tengah",
-          "point": [
-            102.25,
-            2.2
-          ]
-        },
-        {
-          "name": "Alor Gajah",
-          "point": [
-            102.21,
-            2.39
-          ]
-        },
-        {
-          "name": "Jasin",
-          "point": [
-            102.43,
-            2.31
-          ]
-        }
+        {"name": "Alor Gajah", "point": [102.21, 2.39]},
+        {"name": "Jasin", "point": [102.43, 2.31]},
+        {"name": "Melaka Tengah", "point": [102.25, 2.2]}
       ]
     },
     {
       "name": "Negeri Sembilan",
-      "center": [
-        102.1,
-        2.8
-      ],
+      "center": [102.1, 2.8],
       "zoom": 8,
       "districts": [
-        {
-          "name": "Seremban",
-          "point": [
-            101.94,
-            2.73
-          ]
-        },
-        {
-          "name": "Port Dickson",
-          "point": [
-            101.88,
-            2.52
-          ]
-        },
-        {
-          "name": "Kuala Pilah",
-          "point": [
-            102.25,
-            2.74
-          ]
-        }
+        {"name": "Jelebu", "point": [102.07, 2.99]},
+        {"name": "Jempol", "point": [102.4, 2.97]},
+        {"name": "Kuala Pilah", "point": [102.25, 2.74]},
+        {"name": "Port Dickson", "point": [101.8, 2.53]},
+        {"name": "Rembau", "point": [102.09, 2.59]},
+        {"name": "Seremban", "point": [101.94, 2.73]},
+        {"name": "Tampin", "point": [102.23, 2.48]}
       ]
     },
     {
       "name": "Pahang",
-      "center": [
-        102.5,
-        3.7
-      ],
+      "center": [102.5, 3.7],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kuantan",
-          "point": [
-            103.33,
-            3.81
-          ]
-        },
-        {
-          "name": "Temerloh",
-          "point": [
-            102.36,
-            3.45
-          ]
-        },
-        {
-          "name": "Bentong",
-          "point": [
-            101.91,
-            3.52
-          ]
-        }
+        {"name": "Bentong", "point": [101.91, 3.52]},
+        {"name": "Bera", "point": [102.48, 3.2]},
+        {"name": "Cameron Highlands", "point": [101.38, 4.47]},
+        {"name": "Jerantut", "point": [102.36, 3.94]},
+        {"name": "Kuantan", "point": [103.33, 3.81]},
+        {"name": "Lipis", "point": [102.05, 4.18]},
+        {"name": "Maran", "point": [102.76, 3.61]},
+        {"name": "Pekan", "point": [103.39, 3.49]},
+        {"name": "Raub", "point": [101.86, 3.79]},
+        {"name": "Rompin", "point": [103.49, 2.8]},
+        {"name": "Temerloh", "point": [102.36, 3.45]}
       ]
     },
     {
       "name": "Pulau Pinang",
-      "center": [
-        100.38,
-        5.4
-      ],
+      "center": [100.38, 5.4],
       "zoom": 9,
       "districts": [
-        {
-          "name": "Timur Laut",
-          "point": [
-            100.33,
-            5.42
-          ]
-        },
-        {
-          "name": "Barat Daya",
-          "point": [
-            100.24,
-            5.29
-          ]
-        },
-        {
-          "name": "Seberang Perai Tengah",
-          "point": [
-            100.47,
-            5.37
-          ]
-        }
+        {"name": "Barat Daya", "point": [100.24, 5.29]},
+        {"name": "Seberang Perai Selatan", "point": [100.49, 5.18]},
+        {"name": "Seberang Perai Tengah", "point": [100.47, 5.37]},
+        {"name": "Seberang Perai Utara", "point": [100.43, 5.53]},
+        {"name": "Timur Laut", "point": [100.33, 5.42]}
       ]
     },
     {
       "name": "Perak",
-      "center": [
-        101,
-        4.7
-      ],
+      "center": [101, 4.7],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kinta",
-          "point": [
-            101.1,
-            4.6
-          ]
-        },
-        {
-          "name": "Manjung",
-          "point": [
-            100.69,
-            4.21
-          ]
-        }
+        {"name": "Bagan Datuk", "point": [100.84, 3.99]},
+        {"name": "Batang Padang", "point": [101.37, 4.12]},
+        {"name": "Hilir Perak", "point": [101.02, 4.02]},
+        {"name": "Hulu Perak", "point": [101.12, 5.41]},
+        {"name": "Kampar", "point": [101.15, 4.31]},
+        {"name": "Kerian", "point": [100.51, 5.12]},
+        {"name": "Kinta", "point": [101.1, 4.6]},
+        {"name": "Kuala Kangsar", "point": [101.15, 4.8]},
+        {"name": "Larut and Matang", "point": [100.74, 4.85]},
+        {"name": "Manjung", "point": [100.69, 4.21]},
+        {"name": "Muallim", "point": [101.53, 3.69]},
+        {"name": "Perak Tengah", "point": [100.98, 4.3]},
+        {"name": "Selama", "point": [100.76, 5.19]}
       ]
     },
     {
       "name": "Perlis",
-      "center": [
-        100.2,
-        6.45
-      ],
+      "center": [100.2, 6.45],
       "zoom": 9,
-      "districts": []
+      "districts": [
+        {"name": "Perlis", "point": [100.2, 6.45]}
+      ]
     },
     {
       "name": "Sabah",
-      "center": [
-        117,
-        5.5
-      ],
+      "center": [117, 5.5],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kota Kinabalu",
-          "point": [
-            116.07,
-            5.98
-          ]
-        },
-        {
-          "name": "Sandakan",
-          "point": [
-            118.08,
-            5.84
-          ]
-        },
-        {
-          "name": "Tawau",
-          "point": [
-            117.89,
-            4.25
-          ]
-        }
+        {"name": "Beaufort", "point": [115.75, 5.35]},
+        {"name": "Beluran", "point": [117.58, 5.9]},
+        {"name": "Kalabakan", "point": [117.5, 4.42]},
+        {"name": "Keningau", "point": [116.16, 5.34]},
+        {"name": "Kinabatangan", "point": [117.94, 5.39]},
+        {"name": "Kota Belud", "point": [116.43, 6.35]},
+        {"name": "Kota Kinabalu", "point": [116.07, 5.98]},
+        {"name": "Kota Marudu", "point": [116.85, 6.37]},
+        {"name": "Kuala Penyu", "point": [115.58, 5.55]},
+        {"name": "Kudat", "point": [116.85, 6.88]},
+        {"name": "Kunak", "point": [118.25, 4.69]},
+        {"name": "Lahad Datu", "point": [118.33, 5.03]},
+        {"name": "Nabawan", "point": [116.45, 5.05]},
+        {"name": "Papar", "point": [115.93, 5.73]},
+        {"name": "Penampang", "point": [116.13, 5.91]},
+        {"name": "Pitas", "point": [117.11, 6.7]},
+        {"name": "Putatan", "point": [116.06, 5.9]},
+        {"name": "Ranau", "point": [116.68, 5.95]},
+        {"name": "Sandakan", "point": [118.08, 5.84]},
+        {"name": "Semporna", "point": [118.56, 4.46]},
+        {"name": "Sipitang", "point": [115.56, 5.09]},
+        {"name": "Tambunan", "point": [116.34, 5.67]},
+        {"name": "Tawau", "point": [117.89, 4.25]},
+        {"name": "Telupid", "point": [117.15, 5.6]},
+        {"name": "Tenom", "point": [115.95, 5.13]},
+        {"name": "Tongod", "point": [117.05, 5.32]},
+        {"name": "Tuaran", "point": [116.24, 6.18]}
       ]
     },
     {
       "name": "Sarawak",
-      "center": [
-        112.5,
-        2.8
-      ],
+      "center": [112.5, 2.8],
       "zoom": 6,
       "districts": [
-        {
-          "name": "Kuching",
-          "point": [
-            110.34,
-            1.55
-          ]
-        },
-        {
-          "name": "Sibu",
-          "point": [
-            111.82,
-            2.29
-          ]
-        },
-        {
-          "name": "Miri",
-          "point": [
-            113.99,
-            4.4
-          ]
-        },
-        {
-          "name": "Bintulu",
-          "point": [
-            113.04,
-            3.17
-          ]
-        }
+        {"name": "Asajaya", "point": [110.55, 1.55]},
+        {"name": "Bau", "point": [110.16, 1.42]},
+        {"name": "Belaga", "point": [113.79, 2.7]},
+        {"name": "Beluru", "point": [114.01, 4.0]},
+        {"name": "Betong", "point": [111.51, 1.41]},
+        {"name": "Bintulu", "point": [113.04, 3.17]},
+        {"name": "Bukit Mabong", "point": [113.15, 2.1]},
+        {"name": "Dalat", "point": [111.91, 2.76]},
+        {"name": "Daro", "point": [111.46, 2.62]},
+        {"name": "Julau", "point": [111.83, 1.95]},
+        {"name": "Kabong", "point": [111.18, 1.75]},
+        {"name": "Kanowit", "point": [112.12, 2.15]},
+        {"name": "Kapit", "point": [112.93, 2.02]},
+        {"name": "Kuching", "point": [110.34, 1.55]},
+        {"name": "Lawas", "point": [115.41, 4.85]},
+        {"name": "Limbang", "point": [115.0, 4.75]},
+        {"name": "Lubok Antu", "point": [111.83, 1.1]},
+        {"name": "Lundu", "point": [109.85, 1.67]},
+        {"name": "Maradong", "point": [111.66, 2.19]},
+        {"name": "Marudi", "point": [114.28, 4.18]},
+        {"name": "Matu", "point": [111.68, 2.72]},
+        {"name": "Miri", "point": [113.99, 4.4]},
+        {"name": "Mukah", "point": [112.08, 2.89]},
+        {"name": "Pakan", "point": [111.71, 1.97]},
+        {"name": "Pusa", "point": [111.2, 1.6]},
+        {"name": "Samarahan", "point": [110.5, 1.46]},
+        {"name": "Sarikei", "point": [111.52, 2.13]},
+        {"name": "Saratok", "point": [111.35, 1.75]},
+        {"name": "Sebauh", "point": [113.42, 3.28]},
+        {"name": "Selangau", "point": [112.48, 2.47]},
+        {"name": "Serian", "point": [110.57, 1.17]},
+        {"name": "Simunjan", "point": [110.75, 1.45]},
+        {"name": "Sibu", "point": [111.82, 2.29]},
+        {"name": "Song", "point": [112.58, 2.02]},
+        {"name": "Sri Aman", "point": [111.46, 1.24]},
+        {"name": "Subis", "point": [113.7, 3.95]},
+        {"name": "Tanjung Manis", "point": [111.18, 2.19]},
+        {"name": "Tatau", "point": [112.86, 2.87]},
+        {"name": "Tebedu", "point": [110.49, 1.0]},
+        {"name": "Telang Usan", "point": [114.8, 3.0]}
       ]
     },
     {
       "name": "Selangor",
-      "center": [
-        101.5,
-        3.3
-      ],
+      "center": [101.5, 3.3],
       "zoom": 8,
       "districts": [
-        {
-          "name": "Petaling",
-          "point": [
-            101.59,
-            3.11
-          ]
-        },
-        {
-          "name": "Klang",
-          "point": [
-            101.45,
-            3.04
-          ]
-        },
-        {
-          "name": "Hulu Langat",
-          "point": [
-            101.79,
-            3
-          ]
-        }
+        {"name": "Gombak", "point": [101.68, 3.32]},
+        {"name": "Hulu Langat", "point": [101.79, 3.0]},
+        {"name": "Hulu Selangor", "point": [101.66, 3.56]},
+        {"name": "Klang", "point": [101.45, 3.04]},
+        {"name": "Kuala Langat", "point": [101.49, 2.81]},
+        {"name": "Kuala Selangor", "point": [101.25, 3.34]},
+        {"name": "Petaling", "point": [101.59, 3.11]},
+        {"name": "Sabak Bernam", "point": [100.98, 3.68]},
+        {"name": "Sepang", "point": [101.74, 2.69]}
       ]
     },
     {
       "name": "Terengganu",
-      "center": [
-        103.1,
-        4.9
-      ],
+      "center": [103.1, 4.9],
       "zoom": 7,
       "districts": [
-        {
-          "name": "Kuala Terengganu",
-          "point": [
-            103.14,
-            5.33
-          ]
-        },
-        {
-          "name": "Kemaman",
-          "point": [
-            103.42,
-            4.23
-          ]
-        },
-        {
-          "name": "Dungun",
-          "point": [
-            103.42,
-            4.77
-          ]
-        }
+        {"name": "Besut", "point": [102.56, 5.76]},
+        {"name": "Dungun", "point": [103.42, 4.77]},
+        {"name": "Hulu Terengganu", "point": [102.97, 5.07]},
+        {"name": "Kemaman", "point": [103.42, 4.23]},
+        {"name": "Kuala Nerus", "point": [103.09, 5.38]},
+        {"name": "Kuala Terengganu", "point": [103.14, 5.33]},
+        {"name": "Marang", "point": [103.21, 5.17]},
+        {"name": "Setiu", "point": [102.79, 5.48]}
       ]
     },
     {
       "name": "Kuala Lumpur",
-      "center": [
-        101.7,
-        3.15
-      ],
+      "center": [101.7, 3.15],
       "zoom": 11,
-      "districts": []
+      "districts": [
+        {"name": "Kuala Lumpur", "point": [101.7, 3.15]}
+      ]
     },
     {
       "name": "Labuan",
-      "center": [
-        115.25,
-        5.3
-      ],
+      "center": [115.25, 5.3],
       "zoom": 10,
-      "districts": []
+      "districts": [
+        {"name": "Labuan", "point": [115.25, 5.3]}
+      ]
     },
     {
       "name": "Putrajaya",
-      "center": [
-        101.7,
-        2.94
-      ],
+      "center": [101.7, 2.94],
       "zoom": 11,
-      "districts": []
+      "districts": [
+        {"name": "Putrajaya", "point": [101.7, 2.94]}
+      ]
     }
   ]
 }
