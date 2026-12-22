@@ -10,3 +10,7 @@ The country, state and district hierarchy in the Department of Statistics Malays
 informed the organization and was used to check the anchors during authoring.
 The explorer ships no DOSM geometry or records and makes no requests to DOSM.
 The separately bundled coastline retains its existing Natural Earth provenance.
+
+The bundled Malaysia outline is an original schematic. It omits detailed
+coastlines and administrative boundaries and must not be used for jurisdiction
+or parcel decisions.
