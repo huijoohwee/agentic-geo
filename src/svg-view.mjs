@@ -83,7 +83,8 @@ export function renderSvgView(doc, {
   if (water) svg.append(node('rect',{width,height,fill:water,'aria-hidden':'true'}))
   for (const layer of [...layers.filter(layer=>layer.fit===false), shapes[0], ...layers.filter(layer=>layer.fit!==false)]) {
     const paint = {...(layer.fill ? {fill:layer.fill} : {}), ...(layer.stroke ? {stroke:layer.stroke} : {}),
-      ...(layer.strokeWidth ? {'stroke-width':layer.strokeWidth} : {})}
+      ...(layer.strokeWidth ? {'stroke-width':layer.strokeWidth} : {}),
+      ...(layer.strokeOpacity !== undefined ? {'stroke-opacity':layer.strokeOpacity} : {})}
     for (const polygon of layer.polygons ?? []) {
       const d = polygon.map(ring=>ring.map((point,index)=>(index?'L':'M')+xy(point, global).join(' ')).join(' ')+' Z').join(' ')
       svg.append(node('path',{d,'fill-rule':'evenodd',class:'agentic-geo-area',...paint}))

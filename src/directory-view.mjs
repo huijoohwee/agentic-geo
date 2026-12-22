@@ -1,5 +1,12 @@
 import { svgGeometry } from './svg-view.mjs'
 
+/** Shared coastline and administrative boundary strokes for every directory renderer. */
+export function boundaryLineStyle(palette, kind = 'area') {
+  if (kind === 'coast') return {type:'line', paint:{'line-color':palette.boundary, 'line-width':1}}
+  if (kind === 'area') return {type:'line', paint:{'line-color':palette.boundary, 'line-width':0.8, 'line-opacity':0.65}}
+  throw new RangeError('Unknown boundary kind: ' + kind)
+}
+
 /** A local data pack supplies inline WGS84 land and region polygons, labels and optional region groups. */
 export function directoryStyle({ land, areas, route, labelProperty = 'name', groupProperty, groupFills = {} }, palette) {
   if (!land || !areas || typeof land !== 'object' || typeof areas !== 'object')
@@ -16,9 +23,9 @@ export function directoryStyle({ land, areas, route, labelProperty = 'name', gro
   }, layers: [
     { id: 'sea', type: 'background', paint: { 'background-color': palette.water } },
     { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': palette.land } },
-    { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': palette.boundary, 'line-width': 1 } },
+    { id: 'coast', source: 'land', ...boundaryLineStyle(palette, 'coast') },
     { id: 'district-fill', type: 'fill', source: 'areas', paint: { 'fill-color': fill } },
-    { id: 'district-border', type: 'line', source: 'areas', paint: { 'line-color': palette.boundary, 'line-width': 0.8, 'line-opacity': 0.65 } },
+    { id: 'district-border', source: 'areas', ...boundaryLineStyle(palette, 'area') },
     ...(route ? [{ id: 'directory-route', type: 'line', source: 'directory-route',
       layout: { 'line-join':'round', 'line-cap':'round' }, paint: { 'line-color':palette.route ?? palette.label, 'line-width':4 } }] : []),
     { id: 'district-label', type: 'symbol', source: 'areas', minzoom: 10,
@@ -37,15 +44,16 @@ export function applyDirectoryPalette(map, pack, palette) {
 /** Prepare the same land and districts for the directory's non-WebGL renderer. */
 export function directorySvgLayers(pack, palette) {
   const features = source => source.type === 'FeatureCollection' ? source.features : [source]
-  const layer = (feature, color) => ({
-    polygons: svgGeometry(feature.geometry ?? feature).polygons, fit: false,
-    fill: color, stroke: palette.boundary, strokeWidth: 0.8,
-  })
+  const layer = (feature, color, kind) => {
+    const {paint} = boundaryLineStyle(palette, kind)
+    return {polygons:svgGeometry(feature.geometry ?? feature).polygons, fit:false, fill:color,
+      stroke:paint['line-color'], strokeWidth:paint['line-width'], strokeOpacity:paint['line-opacity'] ?? 1}
+  }
   return [
-    ...features(pack.land).map(feature => layer(feature, palette.land)),
+    ...features(pack.land).map(feature => layer(feature, palette.land, 'coast')),
     ...features(pack.areas).map(feature => {
       const group = feature.properties?.[pack.groupProperty]
-      return layer(feature, palette[pack.groupFills?.[group] ?? 'area'])
+      return layer(feature, palette[pack.groupFills?.[group] ?? 'area'], 'area')
     }),
   ]
 }
