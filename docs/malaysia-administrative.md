@@ -50,3 +50,33 @@ territories at level 1 and districts at level 2. District packs load on demand.
 The directory chooses the level by zoom and can select a named boundary directly.
 The shared directory style and SVG projection support the same highlight in
 both renderers. These indicative geometries retain the source limitations above.
+
+## State assembly constituencies
+
+The optional directory level 3 displays Malaysia's Dewan Undangan Negeri (DUN)
+electoral constituencies. DUN boundaries can cross administrative districts.
+They are indexed by state, independently of level 2. Federal territories have
+no DUN constituencies. Singapore remains at planning-area level 2.
+
+Contains information from the Department of Statistics Malaysia (DOSM)
+[electoral_1_dun.geojson](https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata/electoral_1_dun.geojson)
+under the [DOSM Open Data License](https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md).
+The pinned source SHA-256 is
+`692bdccedcc31f1abe84c0f47c8bb53434034fd20edf9a74aac87a9dc4631c38`.
+The local packs normalize names and navigation points, generalize polygons at
+0.001 degrees and partition them within the existing state extent. Interior
+line packs remove previously drawn state and coastline edges. Gaps in source
+coverage are assigned to the nearest constituency during partitioning.
+These are indicative electoral boundaries, unsuitable for legal or survey use.
+No official endorsement is implied.
+
+Rebuild with a separately obtained, checksum-verified source file using
+`uv run --with shapely==2.1.2 python scripts/build-malaysia-constituencies.py SOURCE`.
+The source file is not bundled. The build script and runtime make no requests.
+
+`loadMalaysiaConstituencies(state)` and
+`loadMalaysiaConstituencyBoundary(state)` are exported from
+`agentic-geo/malaysia-administrative`. Directory picking accepts
+`loadConstituencies` and uses level 3 at zoom 10 or greater. Named DUN selections
+use the state as parent. The level 3 geometry is an electoral overlay and
+does not change administrative district membership.

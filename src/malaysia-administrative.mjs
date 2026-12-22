@@ -35,3 +35,5 @@ export async function loadMalaysiaDistrictBoundary(state) {
   if (!Object.hasOwn(districts, state)) throw new RangeError('Unknown Malaysia state or territory: ' + state);
   return (await districts[state][1]()).default;
 }
+
+export {loadMalaysiaConstituencies, loadMalaysiaConstituencyBoundary} from './malaysia-constituencies.mjs';

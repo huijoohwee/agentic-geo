@@ -1,6 +1,6 @@
 export interface MalaysiaAdministrativeFeature {
   type: 'Feature';
-  properties: {name: string; state?: string};
+  properties: {name: string; state?: string; point?: [number, number]};
   geometry: {type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][]};
 }
 export interface MalaysiaAdministrativeCollection {
@@ -17,3 +17,10 @@ export interface MalaysiaBoundaryFeature {
 }
 export declare function loadMalaysiaStateBoundary(): Promise<MalaysiaBoundaryFeature>;
 export declare function loadMalaysiaDistrictBoundary(state: string): Promise<MalaysiaBoundaryFeature>;
+
+/** DUN electoral constituencies. Federal territories return an empty collection. */
+export declare function loadMalaysiaConstituencies(state: string): Promise<MalaysiaAdministrativeCollection>;
+export declare function loadMalaysiaConstituencyBoundary(state: string): Promise<{
+  type: 'Feature'; properties: {level: 3; state: string};
+  geometry: {type: 'LineString' | 'MultiLineString'; coordinates: number[][] | number[][][]};
+}>;
