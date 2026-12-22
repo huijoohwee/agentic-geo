@@ -3,7 +3,7 @@ type Line = readonly Point[]
 type Polygon = readonly Line[]
 export type SvgMapPlace = {id:string;label:string;point:Point;glyph?:string;selectable?:boolean;selected?:boolean}
 export type SvgMapLayer = {
-  lines?: readonly Line[]; polygons?: readonly Polygon[]; fill?:string; stroke?:string; strokeWidth?:number; fit?:boolean
+  lines?: readonly Line[]; polygons?: readonly Polygon[]; fill?:string; stroke?:string; strokeWidth?:number; strokeOpacity?:number; fit?:boolean
 }
 export function svgGeometry(geometry:unknown): {places:Point[];lines:Line[];polygons:Polygon[]}
 export function projectGeographicPoints(points: readonly Point[], aspect?: number): {x:number;y:number}[]

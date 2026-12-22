@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { geoView, geoViews, openMapLibreView, tryOpenOfflineDirectory } from '../src/views.mjs'
-import { directoryStyle, applyDirectoryPalette, directorySvgLayers } from '../src/directory-view.mjs'
+import { directoryStyle, applyDirectoryPalette, directorySvgLayers, boundaryLineStyle } from '../src/directory-view.mjs'
 import { projectGeographicPoints, renderSvgView, svgGeometry } from '../src/svg-view.mjs'
 
 const palette = {water:'blue',land:'white',area:'gray','area-muted':'silver',boundary:'black',label:'navy',halo:'white'}
@@ -91,9 +91,10 @@ test('SVG view handles empty, co-located, dateline, keyboard and polygon holes',
   assert.equal(picked,'a')
   const layer = svgGeometry({type:'Polygon',coordinates:[[[103.80,1.2],[103.9,1.2],[103.9,1.4],[103.80,1.2]]]})
   const local = renderSvgView(doc,{label:'Local directory', places:[{id:'a',label:'A',point:[103.85,1.29]}],
-    layers:[{...layer,fit:false,fill:'white'}],water:'blue'})
+    layers:[{...layer,fit:false,fill:'white',stroke:'black',strokeOpacity:0.65}],water:'blue'})
   assert.equal(local.children[0].attrs.fill,'blue')
   assert.equal(local.children[1].attrs.fill,'white')
+  assert.equal(local.children[1].attrs['stroke-opacity'],'0.65')
   assert.notEqual(local.children[1].attrs.d,'M320 180L320 180L320 180L320 180 Z')
   assert.equal(local.children[2].attrs.transform,'translate(320 180)')
   const scene = renderSvgView(doc,{label:'Local', selectedFill:'gold',
@@ -127,4 +128,16 @@ test('local directory renderers share the protected Singapore data and palette r
   assert.equal(layers[1].fill,palette[pack.groupFills[areas.features[0].properties.region] ?? 'area'])
   const world = await data('world/land.json')
   assert.ok(directorySvgLayers(world,palette).some(layer=>layer.polygons.length))
+})
+
+test('coasts and administrative areas share stroke styles across renderers', () => {
+  const data = pack(103.8, 1.3), style = directoryStyle(data, palette), svg = directorySvgLayers(data, palette)
+  for (const [index, id, kind] of [[0, 'coast', 'coast'], [1, 'district-border', 'area']]) {
+    const line = boundaryLineStyle(palette, kind), layer = style.layers.find(item => item.id === id)
+    assert.deepEqual(layer.paint, line.paint)
+    assert.equal(svg[index].stroke, line.paint['line-color'])
+    assert.equal(svg[index].strokeWidth, line.paint['line-width'])
+    assert.equal(svg[index].strokeOpacity, line.paint['line-opacity'] ?? 1)
+  }
+  assert.throws(() => boundaryLineStyle(palette, 'unknown'), RangeError)
 })

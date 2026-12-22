@@ -5,3 +5,5 @@ export interface DirectoryPack {
 export function directoryStyle(pack: DirectoryPack, palette: MapPalette): {version: 8; sources: Record<string,object>; layers: object[]}
 export function applyDirectoryPalette(map: {setPaintProperty(layer: string, key: string, value: unknown): unknown}, pack: DirectoryPack, palette: MapPalette): void
 export function directorySvgLayers(pack: DirectoryPack, palette: MapPalette): import('./svg-view.mjs').SvgMapLayer[]
+
+export function boundaryLineStyle(palette: MapPalette, kind?: 'coast' | 'area'): {type:'line'; paint:Record<string,string | number>}
