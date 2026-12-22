@@ -17,7 +17,7 @@ test('local administrative levels resolve to their own geometry and load distric
       loads++;
       return read('../data/my/administrative/districts/' + state.toLowerCase().replaceAll(' ', '-') + '.json');
     }});
-  assert.deepEqual([5,6,7.9,8,12].map(directoryBoundaryLevel), [0,1,1,2,2]);
+  assert.deepEqual([5,6,7.9,8,12].map(directoryBoundaryLevel), [0,1,1,2,3]);
   const johor = read('../data/my/explorer.json').states.find(s => s.name === 'Johor');
   const district = johor.districts.find(d => d.name === 'Kota Tinggi');
   assert.equal((await picker.at(district.point, 0)).name, 'Malaysia');
@@ -33,7 +33,7 @@ test('local administrative levels resolve to their own geometry and load distric
   assert.equal(area.country, 'Singapore');
   assert.equal(area.level, 2);
   assert.equal((await picker.find('Singapore', 2, area.name, area.parent)).id, area.id);
-  await assert.rejects(picker.at([103,1], 3), RangeError);
+  await assert.rejects(picker.at([103,1], 4), RangeError);
 });
 
 test('highlight uses the shared map accent', () => {
