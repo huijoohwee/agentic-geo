@@ -121,6 +121,31 @@ features without DOM access or network requests:
   Master Plan 2019 planning areas (`sg-planning-area:*`) with `SG_PLANNING_AREA_METADATA`, preserving the
   Singapore Open Data Licence attribution and indicative-boundary caveat.
 
+## On-device street routing
+
+`indexRouting(network)` from `agentic-geo/routing` validates one caller-supplied street network and returns three
+queries. It makes no request and stores nothing.
+
+```js
+import { indexRouting } from 'agentic-geo/routing'
+const streets = indexRouting(network)
+streets.route({ from: [103.8, 1.3], to: [103.81, 1.3], profile: { mode: 'walk', avoid: ['steps'] } })
+streets.matrix({ origins: [venue], destinations: places })
+streets.reach({ from: venue, seconds: 600 })
+```
+
+- `route` returns metres, seconds, geometry, street steps and source credit. `matrix` returns the same totals for
+  up to 2,500 pairs. `reach` returns the streets reachable within a time limit, clipped at that limit.
+- A place joins the nearest permitted street within `maxSnapMeters` (150 by default, 500 at most). The straight line to
+  that street is reported as `accessMeters` and excluded from the totals.
+- `status` is `ok`, `off-network` or `unreachable`. Hosts show the last two as missing. A host that falls back
+  to straight-line distance must label it as an estimate.
+- `avoid` removes street kinds. `factors` (1 or more) make a kind less preferred without changing reported time.
+  Modes are `walk` and `cycle`. Driving is refused because turn restrictions are not modelled.
+- `routingAssumptions` lists what times leave out: waiting, signals, gradients and stairs.
+- The network format is `agentic-geo/routing-network/v1`. Each network carries its ID, source date, attribution and
+  licence. `agentic-gateway/connectors/osm-street-network` compiles one from an OpenStreetMap JSON extract.
+
 ## Offline transit reach
 
 Use `indexTransit(network)` from `agentic-geo/transit` with WGS84 stops and service patterns.

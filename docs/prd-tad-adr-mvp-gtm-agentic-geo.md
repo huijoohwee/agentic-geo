@@ -1,17 +1,17 @@
 ---
 title: "Agentic geo — shared geographic capabilities"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.4.0"
+version: "0.5.0"
 date: "2026-12-24"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Geospatial capability architecture"
 continuity_id: "AGENTIC-GEO-001"
-prd_revision: "0.4.0"
-tad_revision: "0.4.0"
-adr_revision: "0.4.0"
-mvp_revision: "0.4.0"
-gtm_revision: "0.4.0"
+prd_revision: "0.5.0"
+tad_revision: "0.5.0"
+adr_revision: "0.5.0"
+mvp_revision: "0.5.0"
+gtm_revision: "0.5.0"
 local_rung: "undocumented"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -26,9 +26,9 @@ This plan owns portable geographic contracts and their adoption boundaries. The
 historical receipts. [Source contracts](source-contract.md), the package exports
 and their tests define behavior. Product owners retain their workflows and data.
 
-**Continuity:** `AGENTIC-GEO-001@0.4.0` joins all five roles. This revision
-moves the plan from Joohwee and reconciles the earlier coordinate-only scope
-with the existing package. It grants no release or delivery authority.
+**Continuity:** `AGENTIC-GEO-001@0.5.0` joins all five roles. This revision
+adds on-device street routing. Revision 0.4.0 moved the plan from Joohwee and
+reconciled the earlier coordinate-only scope with the existing package. It grants no release or delivery authority.
 
 ## PRD
 
@@ -44,6 +44,7 @@ map views are the baseline.
 | PRD-03 geographic views | Reuse the view catalog, injected map constructor, SVG and directory boundary behavior | One active host, explicit activation and visible fallback; preserve feature identity and local style constraints |
 | PRD-04 routes and transit | Reuse existing polyline projections and bounded transit indexing | Preserve format, attribution and explicit model versus schedule semantics; no inferred live ETA |
 | PRD-05 administrative data | Consume the existing jurisdiction data and boundary picker | Preserve source attribution, indicative geometry limits and lazy data loading |
+| PRD-06 street routing | Compute street routes, one-to-many times and reachable streets on the device from a supplied network | Totals match the returned geometry and a brute-force reference; off-network and unreachable stay distinct; every result carries source credit and basis; no request is made |
 
 Journey J1 discovers an export and its version. J2 rehearses it locally against
 the shared corpus. J3 pins and verifies the consumer. J4 explicitly opens the
@@ -60,6 +61,7 @@ compatibility fails. Human action counts and timings remain unmeasured.
 | `agentic-geo/routes`, `agentic-geo/maps-mcp` | Polyline and Maps payload projections | Transport and provider authority belong to the caller |
 | `agentic-geo/views`, `agentic-geo/svg-view` | View catalog, injected map host and SVG projections | Caller supplies rendering resources and owns selection lifecycle |
 | `agentic-geo/directory-view`, `agentic-geo/directory-boundaries`, `agentic-geo/boundaries` | Local styles, boundary selection and geometry | Existing data packs carry attribution and limitations |
+| `agentic-geo/routing` | Street network validation, snapping, route, matrix and reach | Caller supplies the network and profile; walk and cycle only; up to 100,000 nodes and 200,000 edges |
 | `agentic-geo/transit` | Bounded model or scheduled network indexing | Model assumptions stay distinct from supplied schedules |
 | Graph and Commerce | Product integration, approval, persistence and release | Consume exact pins; retain product identity, policy and rollback |
 
@@ -86,6 +88,8 @@ bindings. Gateway transport and provider effects remain with their owners.
 | ADR-03 explicit adapters | Inject rendering and provider capabilities. Keep source rights, attribution and exact pins visible. No automatic provider calls or new stores. |
 | ADR-04 preserve source meaning | Keep local POI identity and approval rules in the owning caller policy. Coarse regions retain area geometry. No fabricated point or universal merchant schema. |
 | ADR-05 bounded recovery | Preserve original inputs and exact predecessor pins. Revert through each consumer's protected workflow; validate persisted-format compatibility. |
+| ADR-06 route on the device | Listing pages compare a few places in a small area, so a bounded in-memory search is enough. It keeps the selected place private and works offline. A hosted engine or precomputed shortcuts would add a service, cost or build step. Revisit when a measured query exceeds 200 ms on a target phone, or when driving with turn restrictions is required. |
+| ADR-07 keep the basis visible | A street route, a transit model and a straight-line estimate answer different questions. Results name their basis and hosts label it. |
 
 Use MIT only for the package-owned material with its notices. Additional
 sources require their own rights review. USD 0 incremental provider spend is
@@ -106,6 +110,7 @@ establish acceptance or delivery for every consumer.
 | VCC-04 / VCC-05 | Existing view and POI contracts have owner tests. A new consumer must prove activation, selection, fallback, approval and attribution on its candidate. |
 | VCC-06 | Reuse registered product invocation handlers. Any new route needs a real caller and owner admission. |
 | VCC-07 / VCC-08 | Human time to value and a real shared-fix cycle remain unmeasured. Record effort including migration, CI and support before claiming savings. |
+| VCC-09 | Routing owner tests pass locally on synthetic networks. A run with a licensed extract, on-foot comparison of sample routes, phone timing and consumer adoption are open. |
 
 **Handoff:** use package tests and affected consumer checks on exact source
 pins. A source merge, local browser observation and product delivery each need
