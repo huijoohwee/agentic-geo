@@ -15,6 +15,9 @@ export const routingAssumptions = Object.freeze([
 
 const EARTH_RADIUS_METERS = 6371008.8
 const CELL_DEGREES = 0.0025
+// Connected streets shorter than this in total are a cut-off fragment, such as a path that meets a plaza missing from the map.
+const FRAGMENT_METERS = 1_000
+const MAX_COMPONENT_SETS = 16
 const MODES = Object.freeze({ walk: 80 / 60, cycle: 250 / 60 })
 const DIRECTIONS = new Set(['both', 'forward', 'backward'])
 
@@ -182,8 +185,41 @@ export function indexRouting(network) {
   const usable = (edge, profile) => allows(edge, profile, true) || allows(edge, profile, false)
   const weigh = (edge, meters, profile) => meters * (profile.factors.get(edge.kind) ?? 1)
 
+  const componentSets = new Map()
+  /** Streets grouped by connection for one mode and set of avoided kinds, ignoring direction. */
+  function components(profile) {
+    const key = JSON.stringify([profile.mode, ...[...profile.avoid].sort()])
+    if (componentSets.has(key)) return componentSets.get(key)
+    const parent = nodes.map((_, index) => index), meters = new Map()
+    const find = node => {
+      while (parent[node] !== node) node = parent[node] = parent[parent[node]]
+      return node
+    }
+    const open = edges.filter(edge => usable(edge, profile))
+    for (const edge of open) parent[find(edge.from)] = find(edge.to)
+    for (const edge of open) meters.set(find(edge.from), (meters.get(find(edge.from)) ?? 0) + edge.meters)
+    const found = {
+      of: index => find(edges[index].from),
+      fragment: index => meters.get(find(edges[index].from)) < FRAGMENT_METERS,
+    }
+    if (componentSets.size >= MAX_COMPONENT_SETS) componentSets.clear()
+    componentSets.set(key, found)
+    return found
+  }
+
+  /** The nearest street, plus the nearest one outside any cut-off fragment. Both are within the limit. */
   function snapPoint(input, profile, maxMeters, label) {
-    const point = readPoint(input, label)
+    const point = readPoint(input, label), { of, fragment } = components(profile)
+    const nearest = nearestStreet(point, profile, maxMeters)
+    if (!nearest) return null
+    const connected = fragment(nearest.edge) ? nearestStreet(point, profile, maxMeters, index => !fragment(index)) : nearest
+    return { nearest, connected: connected ?? nearest, component: of(nearest.edge) }
+  }
+  // Places on the same connected streets keep their nearest street. Otherwise a cut-off fragment gives way.
+  const pair = (start, end) => start.component === end.component
+    ? [start.nearest, end.nearest] : [start.connected, end.connected]
+
+  function nearestStreet(point, profile, maxMeters, accept = () => true) {
     if (!Number.isFinite(maxMeters) || maxMeters <= 0 || maxMeters > routingLimits.snapMeters) {
       throw new RangeError(`Snap distance must be within ${routingLimits.snapMeters} metres`)
     }
@@ -195,7 +231,7 @@ export function indexRouting(network) {
       for (let y = cellOf(point[1] - dy); y <= cellOf(point[1] + dy); y += 1) {
         for (const [index, at] of cells.get(x + ':' + y) ?? []) {
           const edge = edges[index]
-          if (!usable(edge, profile)) continue
+          if (!usable(edge, profile) || !accept(index)) continue
           const a = edge.line[at - 1], b = edge.line[at]
           const ax = (a[0] - point[0]) * longitudeScale, ay = (a[1] - point[1]) * latitudeScale
           const bx = (b[0] - a[0]) * longitudeScale, by = (b[1] - a[1]) * latitudeScale
@@ -296,9 +332,10 @@ export function indexRouting(network) {
 
   function route({ from, to, profile, maxSnapMeters = 150 } = {}) {
     const rules = readProfile(profile)
-    const start = snapPoint(from, rules, maxSnapMeters, 'Route start')
-    const end = snapPoint(to, rules, maxSnapMeters, 'Route end')
-    if (!start || !end) return missing(!start ? 'from' : 'to')
+    const origin = snapPoint(from, rules, maxSnapMeters, 'Route start')
+    const destination = snapPoint(to, rules, maxSnapMeters, 'Route end')
+    if (!origin || !destination) return missing(!origin ? 'from' : 'to')
+    const [start, end] = pair(origin, destination)
     const goals = entries(end, rules).map(item => item.node)
     const found = scan(start, rules, { goals, bound: node => distance(nodes[node], end.point) * (1 - 1e-6) })
     const best = choose(start, end, rules, found)
@@ -331,12 +368,18 @@ export function indexRouting(network) {
     }
     const rules = readProfile(profile)
     const ends = destinations.map((point, index) => snapPoint(point, rules, maxSnapMeters, `Destination ${index}`))
-    const goals = ends.flatMap(end => end ? entries(end, rules).map(item => item.node) : [])
     const rows = origins.map((point, index) => {
-      const start = snapPoint(point, rules, maxSnapMeters, `Origin ${index}`)
-      const found = start && scan(start, rules, { goals })
-      return Object.freeze(ends.map(end => {
-        if (!start || !end) return Object.freeze({ status: 'off-network', side: !start ? 'from' : 'to' })
+      const origin = snapPoint(point, rules, maxSnapMeters, `Origin ${index}`)
+      const pairs = ends.map(end => origin && end && pair(origin, end))
+      // An origin beside a fragment can start from two streets, so each start is scanned once.
+      const scans = new Map()
+      for (const [start] of pairs.filter(Boolean)) if (!scans.has(start)) {
+        const goals = pairs.flatMap(item => item?.[0] === start ? entries(item[1], rules).map(entry => entry.node) : [])
+        scans.set(start, scan(start, rules, { goals }))
+      }
+      return Object.freeze(pairs.map(item => {
+        if (!item) return Object.freeze({ status: 'off-network', side: !origin ? 'from' : 'to' })
+        const [start, end] = item, found = scans.get(start)
         const best = choose(start, end, rules, found)
         if (!best) return Object.freeze({ status: 'unreachable' })
         const meters = trace(start, end, best, found).reduce((sum, [, begin, finish]) => sum + Math.abs(finish - begin), 0)
@@ -352,8 +395,9 @@ export function indexRouting(network) {
     if (!Number.isFinite(seconds) || seconds <= 0 || seconds > routingLimits.reachSeconds) {
       throw new RangeError(`Reach must be within ${routingLimits.reachSeconds} seconds`)
     }
-    const start = snapPoint(from, rules, maxSnapMeters, 'Reach origin')
-    if (!start) return missing('from')
+    const origin = snapPoint(from, rules, maxSnapMeters, 'Reach origin')
+    if (!origin) return missing('from')
+    const start = origin.connected
     const limit = seconds * rules.metersPerSecond
     const { cost, settled } = scan(start, rules, { limit, plain: true })
     const lines = []

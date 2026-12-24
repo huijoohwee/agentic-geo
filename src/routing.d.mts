@@ -33,6 +33,7 @@ export type RoutingProfile = Readonly<{
 }>
 
 export type RoutingSource = Readonly<{ id: string, attribution: string, licence: string, sourceDate: string }>
+/** The street a place joined. It can differ by trip when the nearest street is a cut-off fragment. */
 export type RoutingPlace = Readonly<{ edge: string, point: Point, accessMeters: number }>
 export type OffNetwork = Readonly<{ status: 'off-network', side: 'from' | 'to', source: RoutingSource }>
 
