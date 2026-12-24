@@ -46,6 +46,19 @@ consumer's protected workflow. Commerce has no persisted-data migration. Keep
 the predecessor source and exact package tarball recoverable. Renderer phases,
 real-money pilot, clean integrator timing and shared-fix economics remain open.
 
+## Street routing boundary
+
+`agentic-geo/routing` is an independent implementation of published shortest-path
+methods. It copies no third-party source and adds no dependency or service. Package
+tests compare random networks with a brute-force reference written for the tests.
+All fixtures are synthetic.
+
+The caller supplies the network and owns its rights. The engine validates structure
+and carries credit into each result. It does not establish licence, freshness or
+physical access. An `agentic-data` edition of a network needs the source digest,
+source date, bounds, attribution, licence, exclusion counts and content digest in its
+manifest.
+
 ## Google Maps Experience MCP projection boundary
 
 `agentic-geo/maps-mcp` and E5 (`1e5`) polylines in `agentic-geo/routes` extend the
