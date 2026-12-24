@@ -136,8 +136,10 @@ streets.reach({ from: venue, seconds: 600 })
 
 - `route` returns metres, seconds, geometry, street steps and source credit. `matrix` returns the same totals for
   up to 2,500 pairs. `reach` returns the streets reachable within a time limit, clipped at that limit.
-- A place joins the nearest permitted street within `maxSnapMeters` (150 by default, 500 at most). The straight line to
-  that street is reported as `accessMeters` and excluded from the totals.
+- A place joins the nearest permitted street within `maxSnapMeters` (150 by default, 500 at most). If that street belongs
+  to a cut-off fragment (connected streets under 1 km in total) that the other place does not share, the place joins the
+  nearest street outside any fragment instead, still within the limit. Separate networks of 1 km or more are never bridged.
+  The straight line to the chosen street is reported as `accessMeters` and excluded from the totals.
 - `status` is `ok`, `off-network` or `unreachable`. Hosts show the last two as missing. A host that falls back
   to straight-line distance must label it as an estimate.
 - `avoid` removes street kinds. `factors` (1 or more) make a kind less preferred without changing reported time.

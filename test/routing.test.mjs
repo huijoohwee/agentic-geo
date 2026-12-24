@@ -90,6 +90,60 @@ test('missing streets and disconnected streets are distinct, visible outcomes', 
   assert.equal(router.reach({ from: at(50, 50), seconds: 60 }).status, 'off-network')
 })
 
+// A long street with a side street, and a 30 m path near its west end that joins nothing.
+const stub = (extraNodes = [], extraEdges = []) => indexRouting(network(
+  [at(0, 0), at(12, 0), at(12, 1), at(1, 0.3), at(1.3, 0.3), ...extraNodes],
+  [{ from: 0, to: 1, name: 'Main Street' }, { from: 1, to: 2 }, { from: 3, to: 4, kind: 'footway' }, ...extraEdges]))
+
+test('a place beside a cut-off path joins the nearest connected street and reports the longer gap', () => {
+  const router = stub(), beside = at(1.1, 0.35), far = at(5, 0)
+  const result = router.route({ from: beside, to: far })
+  assert.equal(result.status, 'ok')
+  assert.equal(result.from.edge, 'e0')
+  near(result.from.accessMeters, polylineLengthMeters([beside, at(1.1, 0)]), 0.05)
+  near(result.meters, polylineLengthMeters([at(1.1, 0), far]), 0.05)
+  const back = router.route({ from: far, to: beside })
+  near(back.meters, result.meters)
+  assert.equal(back.to.edge, 'e0')
+  const cells = router.matrix({ origins: [beside, far], destinations: [far, beside, at(1.25, 0.3)] }).rows
+  near(cells[0][0].meters, result.meters)
+  near(cells[0][0].accessMeters, result.from.accessMeters + result.to.accessMeters)
+  near(cells[1][1].meters, result.meters)
+  // Reach starts from the same connected street, so it agrees with the listed times.
+  const reached = router.reach({ from: beside, seconds: 120 })
+  assert.equal(reached.from.edge, 'e0')
+  // Two places on the same cut-off path still use it.
+  const local = router.route({ from: beside, to: at(1.25, 0.3) })
+  assert.equal(local.from.edge, 'e2')
+  near(local.meters, cells[0][2].meters)
+  near(local.meters, polylineLengthMeters([at(1.1, 0.3), at(1.25, 0.3)]), 0.05)
+})
+
+test('the connected street must be within the snap limit', () => {
+  const router = stub(), trip = { from: at(1.1, 0.35), to: at(5, 0), maxSnapMeters: 20 }
+  assert.equal(router.route(trip).status, 'unreachable')
+  assert.equal(router.matrix({ origins: [trip.from], destinations: [trip.to], maxSnapMeters: 20 }).rows[0][0].status, 'unreachable')
+  assert.equal(router.reach({ from: trip.from, seconds: 60, maxSnapMeters: 20 }).from.edge, 'e2')
+})
+
+test('two sizeable separate networks are never bridged', () => {
+  const router = stub([at(0, 0.6), at(12, 0.6)], [{ from: 5, to: 6, name: 'Far Bank' }])
+  // The start is 11 m from the far bank and 56 m from Main Street.
+  assert.equal(router.route({ from: at(3, 0.5), to: at(5, 0) }).status, 'unreachable')
+  assert.equal(router.matrix({ origins: [at(3, 0.5)], destinations: [at(5, 0)] }).rows[0][0].status, 'unreachable')
+})
+
+test('an avoided kind can cut a path off for one profile only', () => {
+  const router = indexRouting(network([at(0, 0), at(12, 0), at(1, 0.2), at(1.5, 0.2), at(1, 0)], [
+    { from: 0, to: 4 }, { from: 4, to: 1 }, { from: 4, to: 2, kind: 'steps' }, { from: 2, to: 3, kind: 'footway' }]))
+  const trip = { from: at(1.4, 0.21), to: at(5, 0) }
+  assert.equal(router.route(trip).from.edge, 'e3')
+  const level = router.route({ ...trip, profile: { avoid: ['steps'] } })
+  assert.equal(level.from.edge, 'e1')
+  assert.ok(level.steps.every(step => step.kind !== 'steps'))
+  assert.equal(router.route(trip).from.edge, 'e3')
+})
+
 test('the matrix matches single routes and a brute-force reference on random networks', () => {
   let seed = 7
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
