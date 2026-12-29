@@ -1,0 +1,32 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "sg-rail-stations",
+  "edition": "2026-12-20",
+  "format": "geojson",
+  "path": "data/sg/rail/stations.geojson",
+  "sha256": "3f181e67fbaa9b412be6e52718bf37672ce9dca6ee313d5d7f97d1bb4b249ce0",
+  "bytes": 33727,
+  "attribution": {
+    "source": "LTA MRT Station Exit",
+    "sourceUrl": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+    "networkUrl": "https://www.lta.gov.sg/content/ltagov/en/map/train.html",
+    "licence": "Singapore Open Data Licence v1.0",
+    "licenceUrl": "https://data.gov.sg/open-data-licence",
+    "accessedOn": "2026-12-20",
+    "asOf": "2026-12-20",
+    "inputSha256": "d40ce16fc6998669b5e94f1be11f6acabf4109df9246ca2be051bb4aae8c62fa",
+    "exits": 624,
+    "withheld": 15
+  },
+  "review": {
+    "stopCount": 184,
+    "routeCount": 12,
+    "exitCount": 624,
+    "withheldExitCount": 15,
+    "derivedFrom": {
+      "dataset": "sg-hawker-centres",
+      "edition": "2026-12-20",
+      "sha256": "21925baa6eedf8c8640f696bfb7f81e64939a7b90b2e17c0636d7d5134be797d"
+    }
+  }
+}
