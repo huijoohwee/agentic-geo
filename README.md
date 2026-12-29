@@ -137,6 +137,24 @@ sgPostalDistrict('460016') // { district: '16', sector: '46' }
 A postal district is not a planning area. For the planning area, look up the coordinates with
 `createSgPlanningAreaIndex`.
 
+## Transit stops
+
+`transit-stops/v1` is the one format for passing stops, ordered routes and their source credit between products.
+`readTransitStops(collection, { maxStops, maxBytes }?)` from `agentic-geo/transit-stops` checks a parsed collection and
+returns `{ kind, credit, stops, routes }`. It throws on a malformed collection. Callers can tighten the limits of
+1,000 stops and 499,999 bytes. `writeTransitStops(network)` produces the format and leaves out timetable runs.
+
+```js
+import { readFileSync } from 'node:fs'
+import { indexTransit } from 'agentic-geo/transit'
+import { readTransitStops } from 'agentic-geo/transit-stops'
+const file = new URL(import.meta.resolve('agentic-geo/data/sg/rail.geojson'))
+const rail = indexTransit(readTransitStops(JSON.parse(readFileSync(file, 'utf8'))))
+```
+
+`agentic-geo/data/sg/rail.geojson` holds Singapore's MRT and LRT stations. See
+[its source, licence and known gap](data/sg/rail/README.md) before using it.
+
 ## On-device street routing
 
 `indexRouting(network)` from `agentic-geo/routing` validates one caller-supplied street network and returns three
