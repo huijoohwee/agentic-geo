@@ -61,6 +61,10 @@
       "types": "./src/boundaries.d.mts",
       "import": "./src/boundaries.mjs"
     },
+    "./postal-districts": {
+      "types": "./src/postal-districts.d.mts",
+      "import": "./src/postal-districts.mjs"
+    },
     "./views": {
       "types": "./src/views.d.mts",
       "import": "./src/views.mjs"

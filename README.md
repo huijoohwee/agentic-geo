@@ -121,6 +121,22 @@ features without DOM access or network requests:
   Master Plan 2019 planning areas (`sg-planning-area:*`) with `SG_PLANNING_AREA_METADATA`, preserving the
   Singapore Open Data Licence attribution and indicative-boundary caveat.
 
+## Singapore postal districts
+
+`sgPostalDistrict(postcode)` from `agentic-geo/postal-districts` takes a six-digit postcode string and returns
+`{ district, sector }`, or `null` when the sector is not listed. `SG_POSTAL_DISTRICTS` holds all 28 districts
+and their 81 sectors. `SG_POSTAL_DISTRICT_METADATA` names the
+[source list](https://file.go.gov.sg/list-of-postal-districts.pdf), its date and its digest. The list states no
+reuse terms, so only its numbers are kept.
+
+```js
+import { sgPostalDistrict } from 'agentic-geo/postal-districts'
+sgPostalDistrict('460016') // { district: '16', sector: '46' }
+```
+
+A postal district is not a planning area. For the planning area, look up the coordinates with
+`createSgPlanningAreaIndex`.
+
 ## On-device street routing
 
 `indexRouting(network)` from `agentic-geo/routing` validates one caller-supplied street network and returns three
