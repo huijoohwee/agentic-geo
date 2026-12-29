@@ -1,0 +1,117 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-constituencies",
+  "edition": "2026-12-23",
+  "format": "geojson-parts",
+  "attribution": {
+    "source": "Department of Statistics Malaysia (DOSM) electoral_1_dun.geojson",
+    "sourceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata/electoral_1_dun.geojson",
+    "licence": "DOSM Open Data License",
+    "licenceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md",
+    "asOf": "2022-06-22",
+    "accessedOn": "2026-12-23",
+    "inputRevision": "21a78e98efd4cd9b022a27a1bf67d167076b7591",
+    "inputSha256": "692bdccedcc31f1abe84c0f47c8bb53434034fd20edf9a74aac87a9dc4631c38",
+    "changes": "Names and points normalized, polygons generalized at 0.001 degrees and partitioned within each state."
+  },
+  "parts": [
+    {
+      "id": "johor",
+      "path": "data/my/constituencies/johor.json",
+      "bytes": 144775,
+      "sha256": "a8e0c7b77bc501e6eb30e4d2f4758304d03af904bd8fe594b09c48e213612483",
+      "featureCount": 56
+    },
+    {
+      "id": "kedah",
+      "path": "data/my/constituencies/kedah.json",
+      "bytes": 146932,
+      "sha256": "efaf62d1d6f04e2a1570f48b898e0c0f92ccb6070e7ded8d0d01623f70a15031",
+      "featureCount": 36
+    },
+    {
+      "id": "kelantan",
+      "path": "data/my/constituencies/kelantan.json",
+      "bytes": 128875,
+      "sha256": "33757aaaecb81453875b343b4281c30017ef7dda54c91df5d768cc0a1da71604",
+      "featureCount": 45
+    },
+    {
+      "id": "melaka",
+      "path": "data/my/constituencies/melaka.json",
+      "bytes": 50534,
+      "sha256": "a54b2438272b3b39878575bfcf7f207cc0043e1fe5ce300bd94a2b5ea610125f",
+      "featureCount": 28
+    },
+    {
+      "id": "negeri-sembilan",
+      "path": "data/my/constituencies/negeri-sembilan.json",
+      "bytes": 78641,
+      "sha256": "735ffbdd91332cb4064bd9c639cedd3536991e211ef6e710d4d5eb43699a1457",
+      "featureCount": 36
+    },
+    {
+      "id": "pahang",
+      "path": "data/my/constituencies/pahang.json",
+      "bytes": 212972,
+      "sha256": "f265ac6f11ab2b0d1c0677f69660989e12fb299e2dd852d8ee16448d463ea68a",
+      "featureCount": 42
+    },
+    {
+      "id": "perak",
+      "path": "data/my/constituencies/perak.json",
+      "bytes": 187170,
+      "sha256": "9f265b6ef6e4199f516f76b3b7b63d229757ad64fa4404baa64e62e288346609",
+      "featureCount": 59
+    },
+    {
+      "id": "perlis",
+      "path": "data/my/constituencies/perlis.json",
+      "bytes": 24256,
+      "sha256": "53383b2e97bbf27ce90b716c3175c70faec1516ac620401168cfd24787a3ad1e",
+      "featureCount": 15
+    },
+    {
+      "id": "pulau-pinang",
+      "path": "data/my/constituencies/pulau-pinang.json",
+      "bytes": 58703,
+      "sha256": "1a9e56ad18bc1bb975e5269a91ba1fce3f5039096e19e2c87bde3d12644d3a1a",
+      "featureCount": 40
+    },
+    {
+      "id": "sabah",
+      "path": "data/my/constituencies/sabah.json",
+      "bytes": 405719,
+      "sha256": "53d8e1d027f2cd701ad31f6bc357b45a0802da04f9a4f94cdfa806aa46e801a1",
+      "featureCount": 73
+    },
+    {
+      "id": "sarawak-1",
+      "path": "data/my/constituencies/sarawak-1.json",
+      "bytes": 160469,
+      "sha256": "e596040c28987de59f94e9f6bf41cf0d7744fdc38711b2f8a377269094143ca1",
+      "featureCount": 41
+    },
+    {
+      "id": "sarawak-2",
+      "path": "data/my/constituencies/sarawak-2.json",
+      "bytes": 366777,
+      "sha256": "8b179aa81e7e52c6d8728f00158e7d9fc43512a100b111f221676630159e1f15",
+      "featureCount": 41
+    },
+    {
+      "id": "selangor",
+      "path": "data/my/constituencies/selangor.json",
+      "bytes": 119812,
+      "sha256": "3ed2d0d395b0d071165b6edd537085a83dbdca96b9755bb2082c94de501c0d4c",
+      "featureCount": 56
+    },
+    {
+      "id": "terengganu",
+      "path": "data/my/constituencies/terengganu.json",
+      "bytes": 106663,
+      "sha256": "99993f4f831d4f92065ecede5867fa6f3ff111d394f7e9f64c0551e6ebef320a",
+      "featureCount": 32
+    }
+  ]
+}

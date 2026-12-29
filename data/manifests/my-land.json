@@ -1,0 +1,19 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-land",
+  "edition": "2026-12-23",
+  "format": "json",
+  "path": "data/land/malaysia.json",
+  "bytes": 166311,
+  "sha256": "aeae333af8e265ad56a9dffcbc8dc940b4704171c853e2c3faad3a8a30faf9fe",
+  "attribution": {
+    "source": "Department of Statistics Malaysia (DOSM) geodata catalogue",
+    "sourceUrl": "https://github.com/dosm-malaysia/data-open/tree/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata",
+    "licence": "DOSM Open Data License",
+    "licenceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md",
+    "asOf": "2022-06-22",
+    "accessedOn": "2026-12-22",
+    "inputRevision": "21a78e98efd4cd9b022a27a1bf67d167076b7591",
+    "changes": "Country outline derived from the adapted state polygons in my-administrative-areas."
+  }
+}

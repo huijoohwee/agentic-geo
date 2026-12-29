@@ -1,0 +1,18 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-explorer",
+  "edition": "2026-12-22",
+  "format": "json",
+  "path": "data/my/explorer.json",
+  "bytes": 10632,
+  "sha256": "29d96be515ff2184c74501d70e1f3dbc5b0fc0b20fb8b492b609f8eaaea35bbe",
+  "attribution": {
+    "source": "Agentic Geo navigation points",
+    "sourceUrl": "https://github.com/huijoohwee/agentic-geo/blob/main/docs/malaysia-explorer.md",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/huijoohwee/agentic-geo/blob/main/LICENSE",
+    "asOf": "2026-12-22",
+    "accessedOn": "2026-12-22",
+    "inputNote": "Placed by hand here and checked against the DOSM geodata catalogue. No source file was imported."
+  }
+}

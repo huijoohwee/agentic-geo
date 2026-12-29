@@ -1,0 +1,137 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-administrative-areas",
+  "edition": "2026-12-22",
+  "format": "geojson-parts",
+  "attribution": {
+    "source": "Department of Statistics Malaysia (DOSM) geodata catalogue",
+    "sourceUrl": "https://github.com/dosm-malaysia/data-open/tree/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata",
+    "licence": "DOSM Open Data License",
+    "licenceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md",
+    "asOf": "2022-06-22",
+    "accessedOn": "2026-12-22",
+    "inputRevision": "21a78e98efd4cd9b022a27a1bf67d167076b7591",
+    "changes": "Repaired, generalized at 0.002 degrees and rounded to 0.001 degrees."
+  },
+  "parts": [
+    {
+      "id": "states",
+      "path": "data/my/administrative/states.json",
+      "bytes": 235297,
+      "sha256": "db549802ff0c7e308e16e997d62cf1de6e2981010b737f94103ab69c84ea4116",
+      "featureCount": 16
+    },
+    {
+      "id": "johor",
+      "path": "data/my/administrative/districts/johor.json",
+      "bytes": 30621,
+      "sha256": "759f34186d0cc5b6a804c67c356ad29a27f0dcbc601a011cd1c41088513521e4",
+      "featureCount": 10
+    },
+    {
+      "id": "kedah",
+      "path": "data/my/administrative/districts/kedah.json",
+      "bytes": 41487,
+      "sha256": "e98e4485ec1fc16b6fbc71881c0b0aed9d434930c0d5908e787e66e0007f9259",
+      "featureCount": 12
+    },
+    {
+      "id": "kelantan",
+      "path": "data/my/administrative/districts/kelantan.json",
+      "bytes": 31692,
+      "sha256": "991cca0d937cbf962b15d4e390fd7066744b780eb0248953b4158255eea9998f",
+      "featureCount": 11
+    },
+    {
+      "id": "kuala-lumpur",
+      "path": "data/my/administrative/districts/kuala-lumpur.json",
+      "bytes": 2059,
+      "sha256": "d4b3acd90d46f1aa0ce994eb838c427b5d1b4fa015f2a43c104e37caba1521a5",
+      "featureCount": 1
+    },
+    {
+      "id": "labuan",
+      "path": "data/my/administrative/districts/labuan.json",
+      "bytes": 1897,
+      "sha256": "4250229358a6c6cdd438102d998a92912008b725a73a28bdc1b32054b6a5169f",
+      "featureCount": 1
+    },
+    {
+      "id": "melaka",
+      "path": "data/my/administrative/districts/melaka.json",
+      "bytes": 8255,
+      "sha256": "4b697aefb67a49902ee3d59bc1efee9f75ab46242c002c6de5608667f189654f",
+      "featureCount": 3
+    },
+    {
+      "id": "negeri-sembilan",
+      "path": "data/my/administrative/districts/negeri-sembilan.json",
+      "bytes": 15318,
+      "sha256": "1abe95f91f707c34c165f1e99c9c001cca2d00e0c1f96a58dd59286a9437f569",
+      "featureCount": 7
+    },
+    {
+      "id": "pahang",
+      "path": "data/my/administrative/districts/pahang.json",
+      "bytes": 62574,
+      "sha256": "0c014d4da385ba79ea9718daa6baafa546c3a937b726647461ea12235b023939",
+      "featureCount": 11
+    },
+    {
+      "id": "perak",
+      "path": "data/my/administrative/districts/perak.json",
+      "bytes": 48383,
+      "sha256": "1910577a2769e807346aa3f998e9f772b3b891e8a9346c3ab8e23fee4d5e270d",
+      "featureCount": 13
+    },
+    {
+      "id": "perlis",
+      "path": "data/my/administrative/districts/perlis.json",
+      "bytes": 2129,
+      "sha256": "83044e5acae89bccd14e66c83c0ff8525e97a3032acefb57fc48910c7148bb8d",
+      "featureCount": 1
+    },
+    {
+      "id": "pulau-pinang",
+      "path": "data/my/administrative/districts/pulau-pinang.json",
+      "bytes": 8241,
+      "sha256": "faeec2ca5fef2aec820cf0b6cfd159c9fbb8261c608cebfac8da3632a726674d",
+      "featureCount": 5
+    },
+    {
+      "id": "putrajaya",
+      "path": "data/my/administrative/districts/putrajaya.json",
+      "bytes": 962,
+      "sha256": "424787f988a19eb8b4a672f7e045fd0f52f260a4bacaf428a0efbe921dcc73f8",
+      "featureCount": 1
+    },
+    {
+      "id": "sabah",
+      "path": "data/my/administrative/districts/sabah.json",
+      "bytes": 126762,
+      "sha256": "8c368dbc016e38f8708b6eb62bc58eefff9d7a77279485e701e7e6468a51acba",
+      "featureCount": 27
+    },
+    {
+      "id": "sarawak",
+      "path": "data/my/administrative/districts/sarawak.json",
+      "bytes": 145666,
+      "sha256": "0f35ab4a9da867ba2b024800027cf8c2feb024df04f480ffb19744d52027e450",
+      "featureCount": 40
+    },
+    {
+      "id": "selangor",
+      "path": "data/my/administrative/districts/selangor.json",
+      "bytes": 24414,
+      "sha256": "b1f2b4503de6aae101ea5e7205e32be5ac05af6a6ce1a6b5d123fe6ec6981431",
+      "featureCount": 9
+    },
+    {
+      "id": "terengganu",
+      "path": "data/my/administrative/districts/terengganu.json",
+      "bytes": 30580,
+      "sha256": "fdd07c60efa4cc73da33fa5a2380416ff23949f297b55c830c1be010ec24b1ce",
+      "featureCount": 8
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-administrative-lines",
+  "edition": "2026-12-23",
+  "format": "json-parts",
+  "attribution": {
+    "source": "Department of Statistics Malaysia (DOSM) geodata catalogue",
+    "sourceUrl": "https://github.com/dosm-malaysia/data-open/tree/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata",
+    "licence": "DOSM Open Data License",
+    "licenceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md",
+    "asOf": "2022-06-22",
+    "accessedOn": "2026-12-22",
+    "inputRevision": "21a78e98efd4cd9b022a27a1bf67d167076b7591",
+    "changes": "Display lines derived from my-administrative-areas, without borders already drawn at a higher level."
+  },
+  "parts": [
+    {
+      "id": "states",
+      "path": "data/my/boundaries/states.json",
+      "bytes": 40255,
+      "sha256": "962c8d7d6532679bd781bd27a433bd0c8bc48e2f5cb63e2b5b67d298f93aed43"
+    },
+    {
+      "id": "johor",
+      "path": "data/my/boundaries/districts/johor.json",
+      "bytes": 9414,
+      "sha256": "fe8ac17f3107fe8ea0ef4bea1f03cd7f865fe29ef938cdee19c04f61e69a75fd"
+    },
+    {
+      "id": "kedah",
+      "path": "data/my/boundaries/districts/kedah.json",
+      "bytes": 12865,
+      "sha256": "ef36aeb1922daa88174a0760fb1f04a9956215b2a3257bcbddbdc24672fa9b7d"
+    },
+    {
+      "id": "kelantan",
+      "path": "data/my/boundaries/districts/kelantan.json",
+      "bytes": 10146,
+      "sha256": "7c1ac378f051c90ecd1539f6ce5d42a4d8aeaae5003b69aeb5e51e4bdc13acbf"
+    },
+    {
+      "id": "kuala-lumpur",
+      "path": "data/my/boundaries/districts/kuala-lumpur.json",
+      "bytes": 122,
+      "sha256": "fe8c2c34065cd5652f02247d2bf2812bc096b6abfb9e71896d13e1a83f3db8ab"
+    },
+    {
+      "id": "labuan",
+      "path": "data/my/boundaries/districts/labuan.json",
+      "bytes": 116,
+      "sha256": "fdb95ace3559ad2028039827fca31582dd4990f2e6a992091d61f67bed84506e"
+    },
+    {
+      "id": "melaka",
+      "path": "data/my/boundaries/districts/melaka.json",
+      "bytes": 2619,
+      "sha256": "cad318e07c0cd4abe3f91debbb341f2d1c9cb94e707d4fc336c0fe26a9defb1c"
+    },
+    {
+      "id": "negeri-sembilan",
+      "path": "data/my/boundaries/districts/negeri-sembilan.json",
+      "bytes": 5892,
+      "sha256": "d6553ef2f7d63e85f2b2e9790bd9566703ba85623c7339a58211ac5c63bc18e4"
+    },
+    {
+      "id": "pahang",
+      "path": "data/my/boundaries/districts/pahang.json",
+      "bytes": 24716,
+      "sha256": "ac90264d459e8e227030a778556090547364c71f4b35ddeac6bca16d7eb90991"
+    },
+    {
+      "id": "perak",
+      "path": "data/my/boundaries/districts/perak.json",
+      "bytes": 15957,
+      "sha256": "a36820dfbd1673f890d75b157da2f68bc987a101c7f0528eaf7c8da9d5d49796"
+    },
+    {
+      "id": "perlis",
+      "path": "data/my/boundaries/districts/perlis.json",
+      "bytes": 116,
+      "sha256": "6b02f9bffb440c03567c49e23c9af3c54cc43dd6ca9e61115f212ea81b38d139"
+    },
+    {
+      "id": "pulau-pinang",
+      "path": "data/my/boundaries/districts/pulau-pinang.json",
+      "bytes": 2363,
+      "sha256": "914207e3456422f8d19e21e3e856756580843c86e0fe759f68d1a023d29ebd93"
+    },
+    {
+      "id": "putrajaya",
+      "path": "data/my/boundaries/districts/putrajaya.json",
+      "bytes": 119,
+      "sha256": "76c33b3c1f60947293fd741807184da725a1bc396383abb5927e20c120b7a152"
+    },
+    {
+      "id": "sabah",
+      "path": "data/my/boundaries/districts/sabah.json",
+      "bytes": 31686,
+      "sha256": "473d5d7034aaa859c846a418f2aef45d9e5af1fc4c6f54f65d15b218ff2a84e9"
+    },
+    {
+      "id": "sarawak",
+      "path": "data/my/boundaries/districts/sarawak.json",
+      "bytes": 63125,
+      "sha256": "2c1a9b4e8ad15f3a890d173db27f501444037c1c2d48b1b7eeb5e00c241d4aaa"
+    },
+    {
+      "id": "selangor",
+      "path": "data/my/boundaries/districts/selangor.json",
+      "bytes": 4869,
+      "sha256": "441f3a6c6e145018419cdbad3b265995c2d22cd425efe6d1915b2e0025a2045e"
+    },
+    {
+      "id": "terengganu",
+      "path": "data/my/boundaries/districts/terengganu.json",
+      "bytes": 9981,
+      "sha256": "d20421216cd49dd2f0ebbcf48f03bc298fe7d3f3ebb52e24c1b089e4760c0afe"
+    }
+  ]
+}

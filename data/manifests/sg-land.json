@@ -1,0 +1,19 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "sg-land",
+  "edition": "2026-12-04",
+  "format": "json",
+  "path": "data/land/singapore.json",
+  "bytes": 1832,
+  "sha256": "bb124a9da48e6df5cde6e38bb3b0208e627b6fc50a910a8248f19248370e27b0",
+  "attribution": {
+    "source": "Natural Earth, through world-atlas",
+    "sourceUrl": "https://github.com/topojson/world-atlas",
+    "licence": "Public domain (Natural Earth)",
+    "licenceUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "asOf": "2019-09-05",
+    "accessedOn": "2026-12-04",
+    "inputPackage": "world-atlas@2.0.2",
+    "changes": "The Natural Earth 1:10m country with ISO numeric ID 702."
+  }
+}
