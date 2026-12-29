@@ -1,0 +1,21 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "sg-planning-areas",
+  "edition": "2026-12-03",
+  "format": "geojson",
+  "path": "data/sg/planning-areas/planning-areas.geojson",
+  "bytes": 107020,
+  "sha256": "bab4ff19ca7c123f821b75d84fbf61832ba45f1e453a76757378b5854ad3055d",
+  "featureCount": 55,
+  "attribution": {
+    "source": "Urban Redevelopment Authority, Master Plan 2019 Planning Area Boundary (No Sea)",
+    "sourceUrl": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+    "licence": "Singapore Open Data Licence",
+    "licenceUrl": "https://data.gov.sg/open-data-licence",
+    "asOf": "2019-12",
+    "accessedOn": "2026-12-03",
+    "inputSha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+    "credit": "Contains information from Master Plan 2019 Planning Area Boundary (No Sea), accessed on 3 December 2026 from the Urban Redevelopment Authority and made available under the Singapore Open Data Licence.",
+    "changes": "Indicative WGS84 boundaries. Rings simplified at 0.00012 degrees and rounded to five decimal places."
+  }
+}

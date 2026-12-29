@@ -1,0 +1,19 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "world-land",
+  "edition": "2026-12-04",
+  "format": "json",
+  "path": "data/land/world.json",
+  "bytes": 96981,
+  "sha256": "7a59e9bebdcfd0617ef7b3ca9f8873ab2a3cc8048a30ecef649e418be108d772",
+  "attribution": {
+    "source": "Natural Earth, through world-atlas",
+    "sourceUrl": "https://github.com/topojson/world-atlas",
+    "licence": "Public domain (Natural Earth)",
+    "licenceUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "asOf": "2019-09-05",
+    "accessedOn": "2026-12-04",
+    "inputPackage": "world-atlas@2.0.2",
+    "changes": "Natural Earth 1:110m land, rounded to four decimal places."
+  }
+}

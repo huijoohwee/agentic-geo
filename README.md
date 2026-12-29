@@ -137,6 +137,21 @@ sgPostalDistrict('460016') // { district: '16', sector: '46' }
 A postal district is not a planning area. For the planning area, look up the coordinates with
 `createSgPlanningAreaIndex`.
 
+## Dataset descriptions
+
+`agentic-data/dataset/v1` describes one published dataset edition: its files with sizes and digests, its source,
+licence and dates, and the exact input it came from. `readDatasetManifest(manifest)` from
+`agentic-geo/dataset-manifest` checks a parsed manifest and returns `{ id, edition, format, credit, files }`.
+`verifyDatasetFile(file, bytes)` confirms that bytes are the file described. Neither reads files or makes requests.
+
+- `format` is `geojson` or `json` for one file, and `geojson-parts` or `json-parts` for several. Files stay under 500,000 bytes.
+- `asOf` is the source's own date. It can be a year or month when the source gives no more.
+- Each credit names its input with `inputSha256`, `inputRevision` or `inputPackage`. `inputNote` explains why there is none.
+
+[`data/catalog.json`](data/catalog.json) lists every dataset in this repository. After changing a data file, run
+`node scripts/build-data-manifests.mjs`. A test fails if a file is missing from the catalog or differs from its description.
+`accessedOn` is the day a file was added here where the original download date was not recorded.
+
 ## Transit stops
 
 `transit-stops/v1` is the one format for passing stops, ordered routes and their source credit between products.

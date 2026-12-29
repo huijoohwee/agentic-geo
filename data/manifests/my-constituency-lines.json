@@ -1,0 +1,97 @@
+{
+  "schema": "agentic-data/dataset/v1",
+  "id": "my-constituency-lines",
+  "edition": "2026-12-23",
+  "format": "json-parts",
+  "attribution": {
+    "source": "Department of Statistics Malaysia (DOSM) electoral_1_dun.geojson",
+    "sourceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/datasets/geodata/electoral_1_dun.geojson",
+    "licence": "DOSM Open Data License",
+    "licenceUrl": "https://github.com/dosm-malaysia/data-open/blob/21a78e98efd4cd9b022a27a1bf67d167076b7591/LICENSE.md",
+    "asOf": "2022-06-22",
+    "accessedOn": "2026-12-23",
+    "inputRevision": "21a78e98efd4cd9b022a27a1bf67d167076b7591",
+    "inputSha256": "692bdccedcc31f1abe84c0f47c8bb53434034fd20edf9a74aac87a9dc4631c38",
+    "changes": "Display lines derived from my-constituencies, without state and coastline edges."
+  },
+  "parts": [
+    {
+      "id": "johor",
+      "path": "data/my/constituency-boundaries/johor.json",
+      "bytes": 56633,
+      "sha256": "f4913c5d813c4c75aae5128d237818ae322b67d3cccbc20f6529721caf5d1530"
+    },
+    {
+      "id": "kedah",
+      "path": "data/my/constituency-boundaries/kedah.json",
+      "bytes": 52739,
+      "sha256": "ea779d1d0c51d4ca4f2db256bb8f8a40ded8ed2137f11e2e207bb40bb6c31218"
+    },
+    {
+      "id": "kelantan",
+      "path": "data/my/constituency-boundaries/kelantan.json",
+      "bytes": 47694,
+      "sha256": "71bf2197d88d6687dcd52880d62df3dbade429576b2a96058ff410e3f6bcd7ae"
+    },
+    {
+      "id": "melaka",
+      "path": "data/my/constituency-boundaries/melaka.json",
+      "bytes": 19791,
+      "sha256": "332acf3ee9173ebb922dc5bf89aa05a6a4bcba61a786206c2e7c60ba542572a8"
+    },
+    {
+      "id": "negeri-sembilan",
+      "path": "data/my/constituency-boundaries/negeri-sembilan.json",
+      "bytes": 33696,
+      "sha256": "af1d0511e2853df1469e93262b2598c70578ac5626bff88670be559f1651ac39"
+    },
+    {
+      "id": "pahang",
+      "path": "data/my/constituency-boundaries/pahang.json",
+      "bytes": 84481,
+      "sha256": "e2d3ff886bd195d414bea5f3337549d3ade31251853417012e3221877aaa2374"
+    },
+    {
+      "id": "perak",
+      "path": "data/my/constituency-boundaries/perak.json",
+      "bytes": 70731,
+      "sha256": "f9b6d69ae2440e84bed1587f39275c93637cbc1bb93eb4ed5a63aa02b51c4453"
+    },
+    {
+      "id": "perlis",
+      "path": "data/my/constituency-boundaries/perlis.json",
+      "bytes": 8587,
+      "sha256": "8514b6ce080280186156b41fc18cb270e8ccb070e93f17b571728a19d1f3bfb1"
+    },
+    {
+      "id": "pulau-pinang",
+      "path": "data/my/constituency-boundaries/pulau-pinang.json",
+      "bytes": 23307,
+      "sha256": "663f3bd934e6977d0c415cd2be1177f1000165754975472d2470fb3880a1fa18"
+    },
+    {
+      "id": "sabah",
+      "path": "data/my/constituency-boundaries/sabah.json",
+      "bytes": 140936,
+      "sha256": "2450803caf7a2a5f33f287e3e72448cff97e1de17aade83309e0333fe335a872"
+    },
+    {
+      "id": "sarawak",
+      "path": "data/my/constituency-boundaries/sarawak.json",
+      "bytes": 228980,
+      "sha256": "0676d8e39472105f5a70b4ec0805435662cd204520698be24a4e75ea51176671"
+    },
+    {
+      "id": "selangor",
+      "path": "data/my/constituency-boundaries/selangor.json",
+      "bytes": 42660,
+      "sha256": "ffcda229cfe16868c13402f4ad325eee18eac26861a6c443c5a42222f401226b"
+    },
+    {
+      "id": "terengganu",
+      "path": "data/my/constituency-boundaries/terengganu.json",
+      "bytes": 40946,
+      "sha256": "4e9b2368719c9d25123a5581f1274e426f4263be1ccb150cb6633b60ba37785e"
+    }
+  ]
+}

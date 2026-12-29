@@ -1,0 +1,15 @@
+{
+  "schema": "agentic-data/catalog/v1",
+  "datasets": {
+    "my-administrative-areas": "data/manifests/my-administrative-areas.json",
+    "my-administrative-lines": "data/manifests/my-administrative-lines.json",
+    "my-constituencies": "data/manifests/my-constituencies.json",
+    "my-constituency-lines": "data/manifests/my-constituency-lines.json",
+    "my-explorer": "data/manifests/my-explorer.json",
+    "my-land": "data/manifests/my-land.json",
+    "sg-land": "data/manifests/sg-land.json",
+    "sg-planning-areas": "data/manifests/sg-planning-areas.json",
+    "sg-rail-stations": "data/sg/rail/manifest.json",
+    "world-land": "data/manifests/world-land.json"
+  }
+}
