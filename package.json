@@ -26,7 +26,7 @@
     "pretest": "node node_modules/agentic-os/bin/installed-dependencies.mjs"
   },
   "devDependencies": {
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/e5a8b1816bd52092f410a69a53cefc57b9306d3c"
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/a91d749c3dc86d37b303ba13fc236a982932462f"
   },
   "exports": {
     "./transit": {
