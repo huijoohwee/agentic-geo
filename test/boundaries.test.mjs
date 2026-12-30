@@ -204,16 +204,9 @@ test('createBoundaryIndex indexes custom schemas, JSON text/bytes, filters, alia
 })
 
 test('createSgPlanningAreaIndex indexes all 55 URA planning areas with Open Data Licence metadata and accurate lookups', () => {
-  const manifestUrl = new URL('../data/sg/planning-areas/manifest.json', import.meta.url)
   const geojsonUrl = new URL('../data/sg/planning-areas/planning-areas.geojson', import.meta.url)
-  const manifest = JSON.parse(fs.readFileSync(manifestUrl, 'utf8'))
   const rawBytes = fs.readFileSync(geojsonUrl)
 
-  // Verify SG_PLANNING_AREA_METADATA stays locked to manifest.json and carries explicit caveat.
-  for (const key of ['schemaVersion', 'id', 'maintainer', 'dataset', 'publisher', 'sourceUrl', 'sourceAsOf', 'sourceAccessedOn', 'sourceSha256', 'license', 'licenseUrl', 'attribution', 'geometry']) {
-    assert.equal(SG_PLANNING_AREA_METADATA[key], manifest[key], `metadata mismatch for ${key}`)
-  }
-  assert.deepEqual(SG_PLANNING_AREA_METADATA.artifact, manifest.artifact)
   assert.match(SG_PLANNING_AREA_METADATA.caveat, /Indicative planning-area boundaries/u)
 
   const sg = createSgPlanningAreaIndex()

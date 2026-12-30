@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { SG_PLANNING_AREA_METADATA as planning } from '../src/boundaries.mjs'
 import { DATASET_SCHEMA, readDatasetManifest } from '../src/dataset-manifest.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -24,7 +25,6 @@ const naturalEarth = {
   licence: 'Public domain (Natural Earth)', licenceUrl: 'https://www.naturalearthdata.com/about/terms-of-use/',
   asOf: '2019-09-05', accessedOn: '2026-12-04', inputPackage: 'world-atlas@2.0.2',
 }
-const planning = JSON.parse(read('data/sg/planning-areas/manifest.json'))
 
 const DATASETS = {
   'world-land': { edition: '2026-12-04', format: 'json', path: 'data/land/world.json',
@@ -34,7 +34,7 @@ const DATASETS = {
   'sg-planning-areas': { edition: planning.sourceAccessedOn, format: 'geojson', path: 'data/sg/planning-areas/planning-areas.geojson',
     attribution: { source: `${planning.publisher}, ${planning.dataset}`, sourceUrl: planning.sourceUrl, licence: planning.license, licenceUrl: planning.licenseUrl,
       asOf: planning.sourceAsOf, accessedOn: planning.sourceAccessedOn, inputSha256: planning.sourceSha256,
-      credit: planning.attribution, changes: planning.geometry, caveat: planning.caveat } },
+      credit: planning.attribution, changes: planning.geometry } },
   'my-land': { edition: '2026-12-23', format: 'json', path: 'data/land/malaysia.json',
     attribution: { ...dosm, changes: 'Country outline derived from the adapted state polygons in my-administrative-areas.' } },
   'my-administrative-areas': { edition: '2026-12-22', format: 'geojson-parts',
