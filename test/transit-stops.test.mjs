@@ -37,6 +37,9 @@ test('the pack reads as a rail model within the tightest consumer budget', () =>
   const rail = readTransitStops(pack, { maxStops: 250, maxBytes: 65_536 })
   const codes = rail.stops.flatMap(stop => stop.codes)
   assert.equal(new Set(codes).size, codes.length, 'a station code belongs to one station')
+  // LTA's own totals of open stations, after the December 2026 extension.
+  const onLine = prefix => codes.filter(code => code.startsWith(prefix)).length
+  assert.deepEqual([onLine('TE'), onLine('DT')], [29, 37])
   const areas = createSgPlanningAreaIndex()
   for (const stop of rail.stops) assert.ok(areas.lookupPoint(stop.coords), stop.name)
   const find = name => rail.stops.find(stop => stop.name === name)
