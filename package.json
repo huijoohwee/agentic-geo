@@ -88,7 +88,6 @@
     "./data/sg/land.json": "./data/land/singapore.json",
     "./data/world/land.json": "./data/land/world.json",
     "./data/sg/planning-areas.geojson": "./data/sg/planning-areas/planning-areas.geojson",
-    "./data/sg/manifest.json": "./data/sg/planning-areas/manifest.json",
     "./data/catalog.json": "./data/catalog.json",
     "./data/manifests/sg-planning-areas.json": "./data/manifests/sg-planning-areas.json",
     "./data/sg/rail.geojson": "./data/sg/rail/stations.geojson",

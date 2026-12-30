@@ -23,18 +23,10 @@ test('every data file is described once and matches its digest', async () => {
       if (dataset.format.startsWith('geojson')) assert.equal(data.type, 'FeatureCollection', file.path)
     }
   }
-  const manifests = new Set(['data/catalog.json', 'data/sg/planning-areas/manifest.json', ...Object.values(catalog.datasets)])
+  const manifests = new Set(['data/catalog.json', ...Object.values(catalog.datasets)])
   const present = readdirSync(new URL('data/', root), { recursive: true }).map(path => 'data/' + path.replaceAll('\\', '/'))
     .filter(path => /\.(?:geo)?json$/u.test(path) && !manifests.has(path))
   assert.deepEqual(described.sort(), present.sort())
-})
-
-test('the planning-area description agrees with its earlier manifest', () => {
-  const former = JSON.parse(read('data/sg/planning-areas/manifest.json'))
-  const { credit, files: [file] } = readDatasetManifest(JSON.parse(read(catalog.datasets['sg-planning-areas'])))
-  assert.deepEqual([file.bytes, file.sha256], [former.artifact.bytes, former.artifact.sha256])
-  assert.deepEqual([credit.sourceUrl, credit.asOf, credit.accessedOn, credit.inputSha256, credit.credit],
-    [former.sourceUrl, former.sourceAsOf, former.sourceAccessedOn, former.sourceSha256, former.attribution])
 })
 
 const single = () => ({
