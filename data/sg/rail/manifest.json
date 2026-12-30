@@ -1,32 +1,32 @@
 {
   "schema": "agentic-data/dataset/v1",
   "id": "sg-rail-stations",
-  "edition": "2026-12-20",
+  "edition": "2026-12-29",
   "format": "geojson",
   "path": "data/sg/rail/stations.geojson",
-  "sha256": "3f181e67fbaa9b412be6e52718bf37672ce9dca6ee313d5d7f97d1bb4b249ce0",
-  "bytes": 33727,
+  "sha256": "ba9137afd4de1a77f7bf08701dbc4434ccd6856a96fcc3f45a19a6fc0b20bb6d",
+  "bytes": 34264,
   "attribution": {
     "source": "LTA MRT Station Exit",
     "sourceUrl": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
     "networkUrl": "https://www.lta.gov.sg/content/ltagov/en/map/train.html",
     "licence": "Singapore Open Data Licence v1.0",
     "licenceUrl": "https://data.gov.sg/open-data-licence",
-    "accessedOn": "2026-12-20",
-    "asOf": "2026-12-20",
-    "inputSha256": "d40ce16fc6998669b5e94f1be11f6acabf4109df9246ca2be051bb4aae8c62fa",
+    "accessedOn": "2026-12-31",
+    "asOf": "2026-12-29",
+    "inputSha256": "4ed6db3ee6477b1d0aa3c4f5d0bdda722a7e8718688b3f1548ec68acaa043532",
     "exits": 624,
-    "withheld": 15
+    "withheld": 4
   },
   "review": {
-    "stopCount": 184,
+    "stopCount": 187,
     "routeCount": 12,
     "exitCount": 624,
-    "withheldExitCount": 15,
+    "withheldExitCount": 4,
     "derivedFrom": {
       "dataset": "sg-hawker-centres",
-      "edition": "2026-12-20",
-      "sha256": "21925baa6eedf8c8640f696bfb7f81e64939a7b90b2e17c0636d7d5134be797d"
+      "edition": "2026-12-31",
+      "sha256": "0272d4a80c2d6c70b721b873e3e5321f9bd7d4d584af7839a2c2f139c006caf2"
     }
   }
 }

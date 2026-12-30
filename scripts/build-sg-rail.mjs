@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { writeTransitStops } from '../src/transit-stops.mjs'
 
-const EDITION = { dataset: 'sg-hawker-centres', edition: '2026-12-20', sha256: '21925baa6eedf8c8640f696bfb7f81e64939a7b90b2e17c0636d7d5134be797d' }
+const EDITION = { dataset: 'sg-hawker-centres', edition: '2026-12-31', sha256: '0272d4a80c2d6c70b721b873e3e5321f9bd7d4d584af7839a2c2f139c006caf2' }
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const file = process.argv.find(arg => arg.startsWith('--dataset='))?.slice('--dataset='.length)
-if (!file) throw Error('Use --dataset=/path/to/agentic-data/datasets/sg/hawker-centres/2026-12-20/directory.geojson [--check]')
+if (!file) throw Error('Use --dataset=/path/to/agentic-data/datasets/sg/hawker-centres/2026-12-31/directory.geojson [--check]')
 const input = readFileSync(file)
 if (sha256(input) !== EDITION.sha256) throw Error('Unreviewed dataset edition')
 
