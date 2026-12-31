@@ -155,7 +155,8 @@ licence and dates, and the exact input it came from. `readDatasetManifest(manife
 ## Place records
 
 `place-records/v1` is the one format for passing shops, venues and other places between products. It is a GeoJSON
-collection with an `attribution` in the dataset credit form above. `readPlaceRecords(collection, { maxPlaces, maxBytes }?)`
+collection with an `attribution` in the dataset credit form above. An operator's own file can leave out the two links when
+its source is not on the web. `readPlaceRecords(collection, { maxPlaces, maxBytes }?)`
 from `agentic-geo/place-records` checks a parsed collection and returns `{ credit, places }`. It throws on a malformed
 collection and names the record at fault. Callers can tighten the limits of 5,000 places and 499,999 bytes.
 
