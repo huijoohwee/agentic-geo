@@ -14,4 +14,6 @@ export type Dataset = { id: string; edition: string; format: DatasetFormat; cred
 export declare const DATASET_SCHEMA: 'agentic-data/dataset/v1'
 export declare const DATASET_FILE_BYTES: 499999
 export declare function readDatasetManifest(manifest: unknown): Dataset
+/** Throws unless the credit is complete. `subject` and `where` only name it in the error message. */
+export declare function checkDatasetCredit(credit: unknown, subject?: string, where?: string): asserts credit is DatasetCredit
 export declare function verifyDatasetFile(file: Pick<DatasetFile, 'path' | 'bytes' | 'sha256'>, bytes: Uint8Array): Promise<Uint8Array>

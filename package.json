@@ -98,6 +98,14 @@
       "types": "./src/malaysia-administrative.d.mts",
       "import": "./src/malaysia-administrative.mjs"
     },
+    "./malaysia-areas": {
+      "types": "./src/malaysia-areas.d.mts",
+      "import": "./src/malaysia-areas.mjs"
+    },
+    "./place-records": {
+      "types": "./src/place-records.d.mts",
+      "import": "./src/place-records.mjs"
+    },
     "./directory-boundaries": {
       "types": "./src/directory-boundaries.d.mts",
       "import": "./src/directory-boundaries.mjs"

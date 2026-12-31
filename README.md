@@ -152,6 +152,34 @@ licence and dates, and the exact input it came from. `readDatasetManifest(manife
 `node scripts/build-data-manifests.mjs`. A test fails if a file is missing from the catalog or differs from its description.
 `accessedOn` is the day a file was added here where the original download date was not recorded.
 
+## Place records
+
+`place-records/v1` is the one format for passing shops, venues and other places between products. It is a GeoJSON
+collection with an `attribution` in the dataset credit form above. `readPlaceRecords(collection, { maxPlaces, maxBytes }?)`
+from `agentic-geo/place-records` checks a parsed collection and returns `{ credit, places }`. It throws on a malformed
+collection and names the record at fault. Callers can tighten the limits of 5,000 places and 499,999 bytes.
+
+- Every place has an `id`, `name`, `category` and point, polygon or multipolygon `geometry`.
+- `area`, `areaId` and `summary` are optional in the file and `null` in the result when missing. An `areaId` is a shared
+  ID, such as `sg-planning-area:bedok` or `my-state:johor`.
+- `category` is the source's own label. Grouping categories stays with each product.
+- Other properties are left out of the result. A product that uses one reads and checks it itself.
+- A collection can name its format with a top-level `schema`. Without one it is read as version 1.
+
+## Malaysian areas
+
+`agentic-geo/malaysia-areas` gives one ID to each of Malaysia's 16 states and federal territories and 160 districts, under
+the names in the [boundary packs](docs/malaysia-administrative.md). `MY_STATES` and `MY_DISTRICTS` list them.
+
+```js
+import { malaysiaDistrict, malaysiaState } from 'agentic-geo/malaysia-areas'
+malaysiaState('Penang') // { id: 'my-state:pulau-pinang', name: 'Pulau Pinang', iso: 'MY-07', aliases: ['Penang'] }
+malaysiaDistrict('Ulu Langat', 'Selangor').id // 'my-district:hulu-langat'
+```
+
+Both take an ID or a name, and a state also takes its ISO 3166-2 code. Names match in any case. Anything else returns `null`.
+See [matching source labels](docs/malaysia-administrative.md#matching-source-labels) before joining a dataset by name or code.
+
 ## Transit stops
 
 `transit-stops/v1` is the one format for passing stops, ordered routes and their source credit between products.
