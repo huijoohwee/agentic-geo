@@ -58,6 +58,15 @@ test('the source credit follows the dataset rule and names the right file', () =
   assert.throws(() => readPlaceRecords(nested), { message: 'Invalid place records: attribution.units source or licence' })
 })
 
+test('a private source may have no link, but a link that is given must be secure', () => {
+  const input = collection(); delete input.attribution.sourceUrl; delete input.attribution.licenceUrl
+  assert.equal(readPlaceRecords(input).credit.sourceUrl, undefined)
+  for (const key of ['sourceUrl', 'licenceUrl']) for (const value of ['http://example.com', 'javascript:alert(1)', '', null]) {
+    const bad = collection(); bad.attribution[key] = value
+    assert.throws(() => readPlaceRecords(bad), { message: 'Invalid place records: attribution links' }, `${key} ${value}`)
+  }
+})
+
 test('collections stay within the format limits or a tighter budget', () => {
   assert.throws(() => readPlaceRecords(collection(), { maxPlaces: 1 }), /number of places/)
   assert.throws(() => readPlaceRecords(collection(), { maxBytes: 200 }), /size/)

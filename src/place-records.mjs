@@ -33,7 +33,8 @@ export function readPlaceRecords(collection, options = {}) {
   check(schema === PLACE_RECORDS_SCHEMA, 'schema')
   check(features.length > 0 && features.length <= maxPlaces, 'number of places')
   check(new TextEncoder().encode(JSON.stringify(collection)).length <= maxBytes, 'size')
-  checkDatasetCredit(credit, 'place records')
+  // An operator's own file may have no public link.
+  checkDatasetCredit(credit, { subject: 'place records', linksOptional: true })
 
   const ids = new Set()
   const places = features.map((feature, index) => {

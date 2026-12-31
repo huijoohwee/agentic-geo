@@ -1,4 +1,3 @@
-import type { DatasetCredit } from './dataset-manifest.mjs'
 import type { PoiGeometry } from './local-poi.mjs'
 
 export type PlaceRecord = {
@@ -13,7 +12,14 @@ export type PlaceRecord = {
   summary: string | null
   geometry: PoiGeometry
 }
-export type PlaceRecords = { credit: DatasetCredit; places: PlaceRecord[] }
+/** The dataset credit form, except that a file whose source is not on the web can leave out the links. */
+export type PlaceCredit = {
+  source: string; licence: string; asOf: string; accessedOn: string
+  sourceUrl?: string; licenceUrl?: string
+  inputSha256?: string; inputRevision?: string; inputPackage?: string; inputNote?: string
+  [key: string]: unknown
+}
+export type PlaceRecords = { credit: PlaceCredit; places: PlaceRecord[] }
 
 export declare const PLACE_RECORDS_SCHEMA: 'place-records/v1'
 export declare const PLACE_RECORDS_LIMITS: Readonly<{ maxPlaces: 5000; maxBytes: 499999 }>

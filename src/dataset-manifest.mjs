@@ -18,10 +18,13 @@ function check(valid, what, subject = 'dataset manifest') {
   if (!valid) throw new RangeError(`Invalid ${subject}: ${what}`)
 }
 
-/** Checks one source credit, wherever it is kept. `subject` and `where` only name it in the error message. */
-export function checkDatasetCredit(credit, subject = 'dataset manifest', where = 'attribution') {
+/**
+ * Checks one source credit, wherever it is kept. `subject` and `where` only name it in the error message.
+ * With `linksOptional` a missing link is allowed, for a file whose source is not on the web. A link that is given must be valid.
+ */
+export function checkDatasetCredit(credit, { subject = 'dataset manifest', where = 'attribution', linksOptional = false } = {}) {
   check(record(credit) && text(credit.source) && text(credit.licence), where + ' source or licence', subject)
-  check(link(credit.sourceUrl) && link(credit.licenceUrl), where + ' links', subject)
+  check(['sourceUrl', 'licenceUrl'].every(key => linksOptional && credit[key] === undefined || link(credit[key])), where + ' links', subject)
   check(period(credit.asOf) && day(credit.accessedOn) && credit.asOf <= credit.accessedOn, where + ' dates', subject)
   // Name the exact input. Where none was kept, inputNote must say so in words.
   const inputs = { inputSha256: digest, inputRevision: value => matches(value, /^[a-f0-9]{40}$/u),
@@ -29,7 +32,8 @@ export function checkDatasetCredit(credit, subject = 'dataset manifest', where =
   const given = Object.keys(inputs).filter(key => credit[key] !== undefined)
   check(given.length > 0 && given.every(key => inputs[key](credit[key])), where + ' input', subject)
   // A dataset joined from several sources credits each one the same way.
-  for (const [key, value] of Object.entries(credit)) if (record(value)) checkDatasetCredit(value, subject, `${where}.${key}`)
+  for (const [key, value] of Object.entries(credit)) if (record(value))
+    checkDatasetCredit(value, { subject, where: `${where}.${key}`, linksOptional })
 }
 
 function readFile(file, where) {
