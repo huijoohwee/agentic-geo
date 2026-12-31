@@ -41,6 +41,25 @@ The pack makes no external requests. It has no official endorsement and is
 unsuitable for surveying, legal or cadastral decisions. Administrative coverage
 follows the referenced snapshot and can change over time.
 
+## Matching source labels
+
+`agentic-geo/malaysia-areas` resolves names and spellings to one ID. A matching name does not mean a matching boundary,
+because many datasets use older districts. To place a record in a current district, look up its coordinates:
+
+```js
+import { createBoundaryIndex } from 'agentic-geo/boundaries'
+import { loadMalaysiaDistricts } from 'agentic-geo/malaysia-administrative'
+import { malaysiaDistrict } from 'agentic-geo/malaysia-areas'
+const perak = createBoundaryIndex(await loadMalaysiaDistricts('Perak'))
+malaysiaDistrict(perak.lookupPoint([101.153, 4.308]).name).id // 'my-district:kampar'
+```
+
+Two cases in the Humanitarian OpenStreetMap Team extract dated 1 December 2026 show why:
+
+- Its state codes have no hyphen and follow another order. Its `MY04` is Kuala Lumpur, while ISO's `MY-04` is Melaka.
+  `malaysiaState` refuses the form without a hyphen.
+- It labels places in Selama as Kampar, and places in Kampar as Kinta. Its district codes are therefore not listed here.
+
 ## Interactive directory boundaries
 
 The `agentic-geo/directory-boundaries` picker uses the local land, state and

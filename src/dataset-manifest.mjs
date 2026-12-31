@@ -14,21 +14,22 @@ const day = value => matches(value, /^\d{4}-\d\d-\d\d$/u) && Number.isFinite(Dat
 const period = value => day(value) || matches(value, /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/u)
 const link = value => { try { return new URL(value).protocol === 'https:' && text(value) } catch { return false } }
 const safePath = value => matches(value, /^[\w.-]+(?:\/[\w.-]+)*$/u) && !value.split('/').some(part => /^\.+$/u.test(part))
-function check(valid, what) {
-  if (!valid) throw new RangeError('Invalid dataset manifest: ' + what)
+function check(valid, what, subject = 'dataset manifest') {
+  if (!valid) throw new RangeError(`Invalid ${subject}: ${what}`)
 }
 
-function readCredit(credit, where) {
-  check(record(credit) && text(credit.source) && text(credit.licence), where + ' source or licence')
-  check(link(credit.sourceUrl) && link(credit.licenceUrl), where + ' links')
-  check(period(credit.asOf) && day(credit.accessedOn) && credit.asOf <= credit.accessedOn, where + ' dates')
+/** Checks one source credit, wherever it is kept. `subject` and `where` only name it in the error message. */
+export function checkDatasetCredit(credit, subject = 'dataset manifest', where = 'attribution') {
+  check(record(credit) && text(credit.source) && text(credit.licence), where + ' source or licence', subject)
+  check(link(credit.sourceUrl) && link(credit.licenceUrl), where + ' links', subject)
+  check(period(credit.asOf) && day(credit.accessedOn) && credit.asOf <= credit.accessedOn, where + ' dates', subject)
   // Name the exact input. Where none was kept, inputNote must say so in words.
   const inputs = { inputSha256: digest, inputRevision: value => matches(value, /^[a-f0-9]{40}$/u),
     inputPackage: value => matches(value, /^(?:@[\w.-]+\/)?[\w.-]+@\d+\.\d+\.\d+$/u), inputNote: text }
   const given = Object.keys(inputs).filter(key => credit[key] !== undefined)
-  check(given.length > 0 && given.every(key => inputs[key](credit[key])), where + ' input')
+  check(given.length > 0 && given.every(key => inputs[key](credit[key])), where + ' input', subject)
   // A dataset joined from several sources credits each one the same way.
-  for (const [key, value] of Object.entries(credit)) if (record(value)) readCredit(value, `${where}.${key}`)
+  for (const [key, value] of Object.entries(credit)) if (record(value)) checkDatasetCredit(value, subject, `${where}.${key}`)
 }
 
 function readFile(file, where) {
@@ -43,7 +44,7 @@ export function readDatasetManifest(manifest) {
   const { id, edition, format, parts } = manifest
   check(matches(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u) && day(edition), 'id or edition')
   check(FORMATS.has(format), 'format')
-  readCredit(manifest.attribution, 'attribution')
+  checkDatasetCredit(manifest.attribution)
   check(manifest.review === undefined || record(manifest.review), 'review')
   let files
   if (FORMATS.get(format)) {
